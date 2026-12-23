@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+export const CARD =
+  "tilt hover-ring ring-grad rounded-3xl bg-white border border-line p-5 sm:p-6 grid grid-cols-[auto_1fr] sm:flex sm:flex-col gap-x-4 gap-y-1 sm:gap-3";
+
 export function Icon({ name, className = "", fill = false }: { name: string; className?: string; fill?: boolean }) {
   return (
     <span className={`ms ${fill ? "ms-fill" : ""} ${className}`} aria-hidden="true">

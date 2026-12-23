@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GreenLane People — Landing Page
 
-## Getting Started
+Marketing landing page for the GreenLane healthcare AI platform: voice reception, messaging, workflow automation and patient engagement.
 
-First, run the development server:
+Built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, **Motion** for animation and **React Three Fiber** for the 3D scenes.
+
+## Features
+
+- Responsive, mobile-first layout with a sticky header, scrollspy navigation and a mobile menu
+- Hero section with a 3D tilt and parallax scene, a live phone-chat demo and a voice waveform
+- Before/after comparison slider, a bento platform grid and an accessible capabilities tab set (keyboard arrows, Home and End)
+- "How it works" orbit with auto-advance and play/pause controls
+- Lazy-loaded WebGL scenes: an AI core and an interactive globe. They mount only near the viewport, pause off-screen and fall back when WebGL is not available
+- Demo request form with client and server validation (`POST /api/demo`)
+- Cookie consent banner, FAQ, back-to-top and a scroll progress bar
+- Respects `prefers-reduced-motion`
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command         | What it does                 |
+| --------------- | ---------------------------- |
+| `npm run dev`   | Start the dev server         |
+| `npm run build` | Create a production build    |
+| `npm run start` | Serve the production build   |
+| `npm run lint`  | Run ESLint                   |
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/
+  layout.tsx          Fonts, metadata, Material Symbols icon subset
+  page.tsx            Page composition
+  globals.css         Tailwind theme tokens and custom styles
+  api/demo/route.ts   Demo-request endpoint (validation only)
+components/
+  Header, Hero, Challenge, Platform, Capabilities, HowItWorks,
+  Sections, DemoCTA, Consent ...
+  motion.tsx          Reveal, SplitHeading and Magnetic helpers
+  three/              AICore, Globe and Lazy3D (WebGL)
+lib/
+  content.ts          All copy and data for the page
+  icons.ts            Material Symbols used (add new icons here)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Page copy lives in `lib/content.ts`.
+- To use a new Material icon, add its name to `lib/icons.ts`; otherwise it will not be included in the font subset.
+- `app/api/demo/route.ts` validates submissions but does not yet forward them anywhere. Connect it to your CRM or email service before going live.
