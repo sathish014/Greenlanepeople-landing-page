@@ -161,14 +161,14 @@ function GlobeScene({ reduce }: { reduce: boolean }) {
   );
 }
 
-export default function Globe({ active, reduce }: { active: boolean; reduce: boolean }) {
+export default function Globe({ active, reduce, label }: { active: boolean; reduce: boolean; label: string }) {
   return (
     <Canvas
       dpr={[1, 2]}
       camera={{ position: [0, 0, 10.2], fov: 36 }}
       gl={{ antialias: true, alpha: true }}
       frameloop={active && !reduce ? "always" : "demand"}
-      aria-label="Rotating 3D globe with animated connections between Belgium, Estonia, India and other markets"
+      aria-label={label}
       role="img"
     >
       <GlobeScene reduce={reduce} />

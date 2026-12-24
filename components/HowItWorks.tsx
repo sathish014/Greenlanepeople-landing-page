@@ -2,13 +2,16 @@
 
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { STEPS } from "@/lib/content";
+import { STEP_ICONS } from "@/lib/content";
+import type { Dict } from "@/lib/i18n";
 import { Eyebrow, Icon } from "./ui";
 import { Reveal, SplitHeading } from "./motion";
 
 const C = 1571; // circumference of r=250
 
-export default function HowItWorks() {
+export default function HowItWorks({ t }: { t: Dict["how"] }) {
+  const STEPS = t.steps;
+  const n = STEPS.length;
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { amount: 0.3 });
@@ -18,36 +21,37 @@ export default function HowItWorks() {
 
   useEffect(() => {
     if (!playing || !inView || reduce) return;
-    const iv = setInterval(() => setStep((s) => (s + 1) % STEPS.length), 3200);
+    const iv = setInterval(() => setStep((s) => (s + 1) % n), 3200);
     return () => clearInterval(iv);
-  }, [playing, inView, reduce, restartKey]);
+  }, [playing, inView, reduce, restartKey, n]);
 
   const pick = (i: number) => {
     setStep(i);
     setRestartKey((k) => k + 1);
   };
   const s = STEPS[step];
+  const total = String(STEPS.length).padStart(2, "0");
 
   return (
-    <section ref={ref} id="how" className="bg-mint scroll-mt-20 relative overflow-hidden">
+    <section ref={ref} id="how" className="bg-mint scroll-mt-20 lg:scroll-mt-24 relative overflow-hidden">
       <div className="absolute inset-0 dots-bg" aria-hidden="true" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <div className="lg:col-span-5 flex flex-col gap-5">
-          <Reveal as="span"><Eyebrow icon="route">How GreenLane works</Eyebrow></Reveal>
-          <SplitHeading className="h2-xl font-extrabold text-navy" parts={["From Patient Request to", { t: "Coordinated Action", c: "text-green-ink" }]} />
-          <Reveal as="p" className="text-base text-slate">A structured workflow connects communication with intelligent action.</Reveal>
+          <Reveal as="span"><Eyebrow icon="route">{t.eyebrow}</Eyebrow></Reveal>
+          <SplitHeading className="h2-xl font-extrabold text-navy" parts={[t.h[0], { t: t.h[1], c: "text-green-ink" }]} />
+          <Reveal as="p" className="text-base text-slate">{t.p}</Reveal>
 
           {/* Mobile/tablet progress bar (orbit is desktop-only) */}
           <div className="lg:hidden flex items-center gap-3" aria-hidden="true">
             <div className="flex-1 h-1.5 rounded-full bg-white overflow-hidden">
               <motion.div className="h-full bg-gradient-to-r from-green to-teal rounded-full" animate={{ width: `${((step + 1) / STEPS.length) * 100}%` }} transition={{ duration: 0.6 }} />
             </div>
-            <span className="text-[11px] font-bold tracking-widest text-slate">{String(step + 1).padStart(2, "0")} / 06</span>
+            <span className="text-[11px] font-bold tracking-widest text-slate">{String(step + 1).padStart(2, "0")} / {total}</span>
           </div>
 
-          <ol className="flex flex-col gap-1.5" role="tablist" aria-label="How it works steps">
-            {STEPS.map(([, t, d], i) => (
-              <li key={t}>
+          <ol className="flex flex-col gap-1.5" role="tablist" aria-label={t.stepsLabel}>
+            {STEPS.map(([title, d], i) => (
+              <li key={i}>
                 <button
                   type="button"
                   role="tab"
@@ -59,7 +63,7 @@ export default function HowItWorks() {
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="min-w-0 pt-1.5">
-                    <span className="block font-bold text-navy leading-tight">{t}</span>
+                    <span className="block font-bold text-navy leading-tight">{title}</span>
                     <span className="step-d text-sm text-slate leading-relaxed">
                       <span className="min-h-0">{d}</span>
                     </span>
@@ -69,7 +73,7 @@ export default function HowItWorks() {
             ))}
           </ol>
           <Reveal as="p" className="rounded-2xl bg-white border-l-4 border-green-ink px-5 py-4 text-sm font-semibold text-navy shadow-sm">
-            AI handles defined operational tasks. Healthcare professionals remain responsible for clinical judgement and patient care.
+            {t.closing}
           </Reveal>
         </div>
 
@@ -103,19 +107,19 @@ export default function HowItWorks() {
                   style={{ transformPerspective: 600 }}
                 >
                   <span className="w-14 h-14 rounded-2xl bg-green-ink text-white flex items-center justify-center shadow-lg shadow-green/30">
-                    <Icon name={s[0]} className="text-3xl" />
+                    <Icon name={STEP_ICONS[step]} className="text-3xl" />
                   </span>
-                  <span className="text-[11px] font-bold tracking-widest text-slate">STEP {String(step + 1).padStart(2, "0")} / 06</span>
-                  <h3 className="text-xl font-extrabold text-navy">{s[1]}</h3>
+                  <span className="text-[11px] font-bold tracking-widest text-slate">{t.step} {String(step + 1).padStart(2, "0")} / {total}</span>
+                  <h3 className="text-xl font-extrabold text-navy">{s[0]}</h3>
                 </motion.div>
               </AnimatePresence>
               <button type="button" onClick={() => setPlaying((p) => !p)} className="inline-flex items-center gap-1 text-xs font-bold text-green-ink rounded-full px-2 py-1 hover:bg-mint">
                 <Icon name={playing ? "pause" : "play_arrow"} className="text-base" />
-                <span>{playing ? "Pause" : "Play"}</span>
+                <span>{playing ? t.pause : t.play}</span>
               </button>
             </div>
             <div aria-hidden="true">
-              {STEPS.map(([i], k) => {
+              {STEP_ICONS.map((i, k) => {
                 const a = -Math.PI / 2 + k * ((Math.PI * 2) / STEPS.length), R = 234;
                 return (
                   <button

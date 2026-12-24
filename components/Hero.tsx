@@ -2,13 +2,15 @@
 
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { CONVO, type ConvoStep } from "@/lib/content";
+import type { ConvoStep, Dict } from "@/lib/i18n";
 import { Icon } from "./ui";
 import { Magnetic, SplitHeading } from "./motion";
 
 type Msg = { id: number; step: ConvoStep | ["typing"] };
 
-function ChatItem({ step }: { step: Msg["step"] }) {
+type Phone = Dict["hero"]["phone"];
+
+function ChatItem({ step, p }: { step: Msg["step"]; p: Phone }) {
   const base = "chat-in max-w-[85%] text-[11.5px] leading-snug px-3 py-2 shadow-sm";
   const ai = `${base} self-start bg-white text-navy rounded-2xl rounded-bl-md`;
   const me = `${base} self-end bg-green-ink text-white rounded-2xl rounded-br-md`;
@@ -38,12 +40,12 @@ function ChatItem({ step }: { step: Msg["step"] }) {
         <div className="chat-in self-start w-[85%] rounded-2xl bg-white p-2.5 shadow-sm border border-green/30">
           <div className="flex items-center gap-2.5">
             <span className="w-9 h-9 rounded-xl bg-green-ink text-white flex flex-col items-center justify-center leading-none">
-              <span className="text-[8px] font-bold">FRI</span>
+              <span className="text-[8px] font-bold">{p.cardDay}</span>
               <span className="text-[11px] font-extrabold">10:30</span>
             </span>
             <div>
-              <p className="text-[11px] font-bold text-navy">Appointment moved</p>
-              <p className="text-[10px] text-green-ink font-semibold">Reminder scheduled</p>
+              <p className="text-[11px] font-bold text-navy">{p.cardTitle}</p>
+              <p className="text-[10px] text-green-ink font-semibold">{p.cardSub}</p>
             </div>
           </div>
         </div>
@@ -51,21 +53,24 @@ function ChatItem({ step }: { step: Msg["step"] }) {
   }
 }
 
-function PhoneChat() {
+function PhoneChat({ p }: { p: Phone }) {
+  const CONVO = p.convo;
   const reduce = useReducedMotion();
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [fading, setFading] = useState(false);
+  // Message ids keep counting across restarts (e.g. a language switch), so keys never repeat
+  const seq = useRef(0);
 
   useEffect(() => {
     if (reduce) return;
     let alive = true;
-    let id = 0;
+    const ids = seq;
     let i = 0;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const wait = (fn: () => void, ms: number) => timers.push(setTimeout(() => alive && fn(), ms));
     // ids are allocated outside the state updaters (updaters may run twice in StrictMode)
     const push = (step: Msg["step"]) => {
-      const msg = { id: id++, step };
+      const msg = { id: ids.current++, step };
       setMsgs((m) => [...m.slice(-6), msg]);
       return msg.id;
     };
@@ -87,7 +92,7 @@ function PhoneChat() {
       if (st[0] === "ai") {
         const typingId = push(["typing"]);
         wait(() => {
-          const msg = { id: id++, step: st };
+          const msg = { id: ids.current++, step: st };
           setMsgs((m) => m.map((x) => (x.id === typingId ? msg : x)));
           wait(next, 1400);
         }, 1000);
@@ -100,8 +105,11 @@ function PhoneChat() {
     return () => {
       alive = false;
       timers.forEach(clearTimeout);
+      // drop the old conversation so a new language starts clean
+      setMsgs([]);
+      setFading(false);
     };
-  }, [reduce]);
+  }, [reduce, CONVO]);
 
   return (
     <div
@@ -109,7 +117,7 @@ function PhoneChat() {
       aria-hidden="true"
     >
       {(reduce ? CONVO.map((s, id) => ({ id, step: s })) : msgs).map((m) => (
-        <ChatItem key={m.id} step={m.step} />
+        <ChatItem key={m.id} step={m.step} p={p} />
       ))}
     </div>
   );
@@ -144,7 +152,7 @@ function VoiceWave() {
   );
 }
 
-export default function Hero() {
+export default function Hero({ t }: { t: Dict["hero"] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -189,7 +197,7 @@ export default function Hero() {
   }, [reduce]);
 
   return (
-    <section ref={sectionRef} className="relative bg-hero pt-32 lg:pt-36 pb-16 lg:pb-20 overflow-hidden">
+    <section ref={sectionRef} id="home" className="relative bg-hero pt-32 lg:pt-40 pb-16 lg:pb-20 overflow-hidden">
       <div className="blob blob-a" aria-hidden="true" />
       <div className="blob blob-b" aria-hidden="true" />
       <div className="blob blob-c" aria-hidden="true" />
@@ -205,34 +213,36 @@ export default function Hero() {
         aria-hidden="true"
       />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-6 flex flex-col gap-6 z-10 min-w-0">
+        <div className="@container lg:col-span-6 flex flex-col gap-6 z-10 min-w-0">
           <span style={{ ["--d" as string]: 0 }} className="enter self-start inline-flex items-center gap-2 rounded-full bg-white border border-line px-3 py-1.5 text-[11px] min-[390px]:text-xs font-bold text-navy shadow-sm whitespace-nowrap">
             <span className="w-2 h-2 rounded-full bg-green pulse-dot" />
-            The Intelligent AI Platform for Connected Healthcare
+            {t.eyebrow}
           </span>
           <SplitHeading
             css
             as="h1"
-            className="text-[2.3rem] min-[390px]:text-[2.6rem] leading-[1.04] sm:text-[3.5rem] lg:text-[4.1rem] font-extrabold text-navy"
-            parts={["Connect Healthcare.", { t: "Automate Operations.", c: "text-green-ink" }, "Empower", { t: "People.", c: "text-ai" }]}
+            className="hero-h1 text-[2.3rem] min-[390px]:text-[2.6rem] leading-[1.04] font-extrabold text-navy"
+            parts={[t.h1[0], { t: t.h1[1], c: "text-green-ink" }, t.h1[2], { t: t.h1[3], c: "text-ai" }]}
+            breaks={[0, 1]}
+            style={{ ["--chars" as string]: Math.max(t.h1[0].length, t.h1[1].length, t.h1[2].length + 1 + t.h1[3].length) }}
           />
-          <p style={{ ["--d" as string]: 4 }} className="enter text-lg text-slate leading-relaxed max-w-xl">
-            GreenLane AI connects patient communication, healthcare teams and operational workflows through AI-powered voice, messaging, automation and system
-            integrations — so healthcare organisations manage everyday operations more efficiently while keeping people in control.
-          </p>
+          <div style={{ ["--d" as string]: 4 }} className="enter flex flex-col gap-3 max-w-xl">
+            <p className="text-lg text-slate leading-relaxed">{t.p1}</p>
+            <p className="text-base text-slate leading-relaxed">{t.p2}</p>
+          </div>
           <div style={{ ["--d" as string]: 5 }} className="enter flex flex-wrap items-center gap-3">
             <Magnetic
               href="#demo"
-              className="magnetic btn-shine group w-full sm:w-auto justify-center inline-flex items-center gap-2 rounded-xl bg-green-ink text-white btn-lg font-bold hover:bg-[#0B6A4A] transition-colors shadow-xl shadow-green/30"
+              className="magnetic btn-shine group w-full sm:w-auto justify-center inline-flex items-center gap-2 rounded-xl bg-green-ink text-white btn-lg font-bold hover:bg-green-deep transition-colors shadow-xl shadow-green/30"
             >
-              Book a Live Demo <Icon name="arrow_forward" className="text-lg group-hover:translate-x-1 transition" />
+              {t.primary} <Icon name="arrow_forward" className="text-lg group-hover:translate-x-1 transition" />
             </Magnetic>
             <a
               href="#capabilities"
               className="group w-full sm:w-auto justify-center inline-flex items-center gap-3 rounded-xl bg-white border-2 border-navy text-navy btn-lg font-bold hover:bg-navy hover:text-white transition"
             >
               <Icon name="explore" className="group-hover:rotate-45 transition-transform duration-500" />
-              Explore the Platform
+              {t.secondary}
             </a>
           </div>
           <ul
@@ -240,15 +250,15 @@ export default function Hero() {
             className="enter grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-0 sm:divide-x sm:divide-line rounded-2xl bg-white/80 border border-line p-3 sm:py-3 sm:px-1 text-[13px] font-semibold text-navy leading-snug max-w-xl"
           >
             {[
-              ["forum", "Voice, WhatsApp, SMS & chat", "bg-green-tint text-green-ink"],
-              ["supervisor_account", "Human-supervised AI", "bg-teal-tint text-[#0F7C77]"],
-              ["admin_panel_settings", "Access control & audit trail", "bg-purple-tint text-purple"],
-            ].map(([i, t, c]) => (
-              <li key={t} className="flex items-center gap-2.5 sm:px-3">
+              ["forum", t.trust[0], "bg-green-tint text-green-ink"],
+              ["supervisor_account", t.trust[1], "bg-teal-tint text-teal-ink"],
+              ["admin_panel_settings", t.trust[2], "bg-purple-tint text-purple"],
+            ].map(([i, label, c]) => (
+              <li key={i} className="flex items-center gap-2.5 sm:px-3">
                 <span className={`w-8 h-8 shrink-0 rounded-lg ${c} flex items-center justify-center`}>
                   <Icon name={i} className="text-lg" />
                 </span>
-                {t}
+                {label}
               </li>
             ))}
           </ul>
@@ -288,30 +298,25 @@ export default function Hero() {
             >
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate">Call handling · Reception</p>
-                  <p className="text-base font-extrabold text-navy">Workflow trace</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate">{t.trace.kicker}</p>
+                  <p className="text-base font-extrabold text-navy">{t.trace.title}</p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-green-tint text-green-ink px-2.5 py-1 text-[11px] font-bold">
                   <span className="w-1.5 h-1.5 rounded-full bg-green pulse-dot" />
-                  Live
+                  {t.trace.live}
                 </span>
               </div>
               <ul className="flex flex-col gap-2 text-xs">
-                {[
-                  ["t-ai", "Intent", "Reschedule appointment"],
-                  ["t-data", "System", "Checking scheduling system"],
-                  ["t-ok", "Action", "Offer 2 approved slots"],
-                  ["t-esc", "Escalate", "To staff if symptoms are mentioned"],
-                ].map(([c, t, d]) => (
-                  <li key={t} className="trace-row flex items-center gap-3 rounded-xl bg-mint px-3 py-2.5">
-                    <span className={`tag ${c} w-[68px] justify-center`}>{t}</span>
+                {["t-ai", "t-data", "t-ok", "t-esc"].map((c, k) => [c, ...t.trace.rows[k]]).map(([c, tag, d]) => (
+                  <li key={c} className="trace-row flex items-center gap-3 rounded-xl bg-mint px-3 py-2.5">
+                    <span className={`tag ${c} min-w-[68px] justify-center`}>{tag}</span>
                     <span className="text-navy font-semibold">{d}</span>
                   </li>
                 ))}
               </ul>
               <p className="mt-3 text-xs text-slate flex items-center gap-1">
                 <Icon name="info" className="text-sm" />
-                Illustrative interface using synthetic data
+                {t.trace.note}
               </p>
             </div>
 
@@ -332,20 +337,20 @@ export default function Hero() {
                     </span>
                   </div>
                   <div className="mt-3 mx-3 flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 shadow-sm">
-                    <span className="w-9 h-9 rounded-full bg-gradient-to-br from-green via-teal to-purple text-white flex items-center justify-center">
+                    <span className="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-green via-teal to-purple text-white flex items-center justify-center">
                       <Icon name="auto_awesome" fill className="text-lg" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-navy leading-tight">Your Clinic</p>
-                      <p className="text-[11px] text-green-ink font-semibold flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-green shrink-0" />
-                        AI assistant · ask for a person anytime
+                      <p className="text-xs font-bold text-navy leading-tight">{t.phone.clinic}</p>
+                      <p className="mt-0.5 text-[11px] leading-snug text-green-ink font-semibold flex items-start gap-1">
+                        <span className="mt-[5px] w-1.5 h-1.5 rounded-full bg-green shrink-0" />
+                        {t.phone.status}
                       </p>
                     </div>
                   </div>
-                  <PhoneChat />
+                  <PhoneChat p={t.phone} />
                   <div className="mx-3 mb-4 flex items-center gap-2 rounded-full bg-white px-3 py-2 shadow-sm">
-                    <span className="flex-1 text-[11px] text-slate/70">Message</span>
+                    <span className="flex-1 text-[11px] text-slate/70">{t.phone.message}</span>
                     <span className="w-7 h-7 rounded-full bg-green-ink text-white flex items-center justify-center">
                       <Icon name="mic" fill className="text-sm" />
                     </span>
@@ -363,17 +368,17 @@ export default function Hero() {
                     <Icon name="call" fill className="relative" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold">AI Voice Reception</p>
-                    <p className="text-[11px] text-white/70">“I&apos;m an AI assistant for the clinic…”</p>
+                    <p className="text-xs font-bold">{t.voiceTitle}</p>
+                    <p className="text-[11px] text-white/70">{t.voiceQuote}</p>
                   </div>
                 </div>
                 <VoiceWave />
               </div>
             </div>
-            <span className="absolute right-[6%] top-0" style={{ transform: "translateZ(120px)" }}>
+            <span className="hidden lg:block absolute right-[6%] top-0" style={{ transform: "translateZ(120px)" }}>
               <span className="float-a inline-flex items-center gap-1.5 rounded-full bg-white border border-line px-3 py-2 text-[11px] font-bold text-navy shadow-lg">
                 <Icon name="supervisor_account" fill className="text-base text-green-ink" />
-                Human-supervised
+                {t.supervised}
               </span>
             </span>
           </div>

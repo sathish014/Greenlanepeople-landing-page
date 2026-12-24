@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useMotionValue, useReducedMotion, useSpring, type HTMLMotionProps } from "motion/react";
-import { Fragment, type ElementType, type MouseEvent, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ElementType, type MouseEvent, type ReactNode } from "react";
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 
@@ -67,24 +67,41 @@ export function Reveal({ as = "div", d = 0, tilt = false, children, style, onMou
 export type Part = string | { t: string; c: string };
 
 /** Headline that reveals word by word with a 3D flip-up. */
-export function SplitHeading({ parts, as = "h2", className = "", css = false }: { parts: Part[]; as?: "h1" | "h2"; className?: string; css?: boolean }) {
+export function SplitHeading({
+  parts,
+  as = "h2",
+  className = "",
+  css = false,
+  breaks = [],
+  style,
+}: {
+  parts: Part[];
+  as?: "h1" | "h2";
+  className?: string;
+  css?: boolean;
+  /** indexes of parts that end a line (a <br> follows their last word) */
+  breaks?: number[];
+  style?: CSSProperties;
+}) {
   const reduce = useReducedMotion();
   const H = as === "h1" ? motion.h1 : motion.h2;
   let i = 0;
-  const words = parts.flatMap((p) => {
+  const words = parts.flatMap((p, pi) => {
     const text = typeof p === "string" ? p : p.t;
     const cls = typeof p === "string" ? "" : p.c;
-    return text.split(/\s+/).filter(Boolean).map((w) => ({ w, cls, k: i++ }));
+    const ws = text.split(/\s+/).filter(Boolean);
+    return ws.map((w, wi) => ({ w, cls, k: i++, br: wi === ws.length - 1 && breaks.includes(pi) }));
   });
   const label = parts.map((p) => (typeof p === "string" ? p : p.t)).join(" ");
   if (css) {
     // CSS-only variant for above-the-fold headings (visible even before hydration)
     const Tag = as;
     return (
-      <Tag className={className} aria-label={label} style={{ perspective: 800 }}>
-        {words.map(({ w, cls, k }) => (
+      <Tag className={className} aria-label={label} style={{ perspective: 800, ...style }}>
+        {words.map(({ w, cls, k, br }) => (
           <Fragment key={k}>
-            <span aria-hidden="true" className={`enter-word ${cls}`} style={{ ["--i" as string]: k }}>{w}</span>{" "}
+            <span aria-hidden="true" className={`enter-word ${cls}`} style={{ ["--i" as string]: k }}>{w}</span>
+            {br ? <br /> : " "}
           </Fragment>
         ))}
       </Tag>
@@ -97,9 +114,9 @@ export function SplitHeading({ parts, as = "h2", className = "", css = false }: 
       initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={{ once: true, amount: 0.3 }}
-      style={{ perspective: 800 }}
+      style={{ perspective: 800, ...style }}
     >
-      {words.map(({ w, cls, k }) => (
+      {words.map(({ w, cls, k, br }) => (
         <Fragment key={k}>
           <motion.span
             aria-hidden="true"
@@ -111,7 +128,8 @@ export function SplitHeading({ parts, as = "h2", className = "", css = false }: 
             }}
           >
             {w}
-          </motion.span>{" "}
+          </motion.span>
+          {br ? <br /> : " "}
         </Fragment>
       ))}
     </H>
