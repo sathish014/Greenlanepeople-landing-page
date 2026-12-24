@@ -22,7 +22,7 @@ function webglOK() {
 const noop = () => () => {};
 
 /** Mounts a WebGL scene only when it nears the viewport, and pauses it when off-screen. */
-export default function Lazy3D({ kind, className = "", fallback }: { kind: "globe" | "core"; className?: string; fallback?: React.ReactNode }) {
+export default function Lazy3D({ kind, className = "", fallback, label = "" }: { kind: "globe" | "core"; className?: string; fallback?: React.ReactNode; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
@@ -44,7 +44,7 @@ export default function Lazy3D({ kind, className = "", fallback }: { kind: "glob
 
   return (
     <div ref={ref} className={className} aria-hidden={kind === "core" ? true : undefined}>
-      {!ok ? fallback : mounted && (kind === "globe" ? <Globe active={active} reduce={reduce} /> : <AICore active={active} reduce={reduce} />)}
+      {!ok ? fallback : mounted && (kind === "globe" ? <Globe active={active} reduce={reduce} label={label} /> : <AICore active={active} reduce={reduce} />)}
     </div>
   );
 }

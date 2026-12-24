@@ -3,10 +3,11 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Icon } from "./ui";
+import type { Dict } from "@/lib/i18n";
 
 const KEY = "gl_consent";
 
-export default function Consent() {
+export default function Consent({ t }: { t: Dict["consent"] }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -50,15 +51,15 @@ export default function Consent() {
             </span>
             <div className="flex flex-col gap-3 sm:gap-4">
               <p id="consent-title" className="text-[13px] sm:text-sm leading-snug sm:leading-normal text-navy">
-                <strong>Your privacy.</strong> We use only essential storage to run this site. With your permission we also use privacy-conscious analytics to improve it.
-                <span className="hidden sm:inline"> You can change your choice any time under “Cookie settings”.</span>
+                <strong>{t.title}</strong> {t.body}
+                <span className="hidden sm:inline"> {t.more}</span>
               </p>
               <div className="flex gap-2 sm:gap-3">
                 <button type="button" onClick={() => choose("yes")} className="flex-1 sm:flex-none rounded-xl bg-navy text-white btn-sm px-3 sm:px-5 font-bold hover:bg-green-ink transition-colors">
-                  Accept<span className="hidden sm:inline"> analytics</span>
+                  {t.accept}<span className="hidden sm:inline"> {t.acceptMore}</span>
                 </button>
                 <button type="button" onClick={() => choose("no")} className="flex-1 sm:flex-none rounded-xl bg-navy text-white btn-sm px-3 sm:px-5 font-bold hover:bg-green-ink transition-colors">
-                  Reject<span className="hidden sm:inline"> non-essential</span>
+                  {t.reject}<span className="hidden sm:inline"> {t.rejectMore}</span>
                 </button>
               </div>
             </div>
