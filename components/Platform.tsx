@@ -1,6 +1,7 @@
 import { Icon } from "./ui";
 import type { Dict } from "@/lib/i18n";
 import { Reveal } from "./motion";
+import { Rail } from "./Rail";
 import Lazy3D from "./three/Lazy3D";
 import SectionHead from "./SectionHead";
 
@@ -152,6 +153,7 @@ export default function Platform({ t }: { t: Dict["platform"] }) {
               </div>
             </div>
           </Reveal>
+          <Rail className="sm:contents">
           {SMALL.map(([i, c], k) => (
             <Reveal
               as="article"
@@ -204,6 +206,7 @@ export default function Platform({ t }: { t: Dict["platform"] }) {
               ))}
             </div>
           </Reveal>
+          </Rail>
         </div>
       </div>
     </section>

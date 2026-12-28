@@ -6,7 +6,7 @@ export const ICON_NAMES = [
   "close", "code", "code_blocks", "contacts", "content_paste", "cookie", "dentistry", "description", "design_services",
   "devices", "diversity_3", "dns", "domain", "emergency", "event", "event_available", "explore", "fact_check",
   "folder_shared", "format_quote", "forum", "groups", "help", "home", "hub", "info", "insights", "integration_instructions",
-  "inventory_2", "lan", "language", "lightbulb", "link_off", "local_hospital", "location_on", "mail", "menu", "mic", "monitoring",
+  "inventory_2", "lan", "language", "lightbulb", "link_off", "local_hospital", "location_on", "swipe_left", "mail", "menu", "mic", "monitoring",
   "neurology", "notifications_active", "pause", "person", "phone_missed", "play_arrow", "psychology", "public",
   "record_voice_over", "replay", "rocket_launch", "route", "rule", "search", "sell", "send", "settings_suggest", "share",
   "shield_lock", "signal_cellular_alt", "smart_toy", "sms", "strategy", "supervisor_account", "support_agent", "sync_alt",

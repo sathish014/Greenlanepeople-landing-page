@@ -2,6 +2,7 @@ import Image from "next/image";
 import { CHANNEL_ICONS, IMPL_ICONS, TRUST_ICONS, WHO_ICONS } from "@/lib/content";
 import type { Dict } from "@/lib/i18n";
 import { Eyebrow, Icon, LogoMark } from "./ui";
+import { Rail } from "./Rail";
 import { Magnetic, Reveal, SplitHeading } from "./motion";
 import ConsentButton from "./ConsentButton";
 import SectionHead from "./SectionHead";
@@ -59,7 +60,7 @@ export function WhoWeServe({ t }: { t: Dict["who"] }) {
           art={["local_hospital", "dentistry", "apartment", "diversity_3"]}
         />
         {/* Six equal cards: icon and title on one row, description below, link row pinned to the bottom */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:auto-rows-fr gap-4 lg:gap-5">
+        <Rail className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:auto-rows-fr gap-4 lg:gap-5">
           {t.cards.map(([title, d], k) => (
             <Reveal
               as="a"
@@ -85,7 +86,7 @@ export function WhoWeServe({ t }: { t: Dict["who"] }) {
               </span>
             </Reveal>
           ))}
-        </div>
+        </Rail>
       </div>
     </section>
   );
@@ -106,7 +107,7 @@ export function GlobalTrust({ t, trust }: { t: Dict["global"]; trust: Dict["trus
           <Reveal as="span"><Eyebrow dark icon="public">{t.eyebrow}</Eyebrow></Reveal>
           <SplitHeading className="h2-xl font-extrabold" parts={[t.h[0], { t: t.h[1], c: "text-green-glow" }]} />
           <Reveal as="p" className="text-base sm:text-lg text-white/75 leading-relaxed max-w-2xl">{t.p}</Reveal>
-          <div className="flex flex-col gap-3">
+          <Rail dark className="flex flex-col gap-3">
             {["EU", "IN", ""].map((code, k) => [code, ...t.regions[k]]).map(([code, title, d], k) => (
               <Reveal key={k} d={k} className="glass-dark rounded-2xl p-5 flex gap-4 hover:bg-white/[.09] transition-colors">
                 <span className="w-11 h-11 rounded-xl bg-white/10 text-green-glow flex items-center justify-center shrink-0 font-extrabold text-sm">
@@ -118,7 +119,7 @@ export function GlobalTrust({ t, trust }: { t: Dict["global"]; trust: Dict["trus
                 </div>
               </Reveal>
             ))}
-          </div>
+          </Rail>
         </div>
         {/* Market console: glass panel with a rotating border, live header, isometric platform stack and region chips wired to it */}
         <div className="lg:col-span-6 relative h-[460px] sm:h-[580px] lg:h-auto lg:self-stretch lg:min-h-[620px]">
@@ -310,7 +311,7 @@ export function GlobalTrust({ t, trust }: { t: Dict["global"]; trust: Dict["trus
             art={["shield_lock", "verified", "fact_check", "admin_panel_settings"]}
           />
           {/* Six equal cards: icon and title on one row, description starting at the same line in every card */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:auto-rows-fr gap-4 lg:gap-5">
+          <Rail dark className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:auto-rows-fr gap-4 lg:gap-5">
             {trust.cards.map(([title, d], k) => (
               <Reveal
                 as="article"
@@ -329,7 +330,7 @@ export function GlobalTrust({ t, trust }: { t: Dict["global"]; trust: Dict["trus
                 <p className="text-sm text-white/70 leading-relaxed [text-wrap:pretty]">{d}</p>
               </Reveal>
             ))}
-          </div>
+          </Rail>
           <Reveal className="mt-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5 rounded-2xl glass-dark px-6 py-5">
             <p className="text-sm text-white/70 xl:whitespace-nowrap">{trust.closing}</p>
             <Magnetic href="#demo" className="magnetic btn-shine shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-green-ink text-white btn-md font-bold hover:bg-green-deep transition-colors shadow-lg shadow-black/20">
@@ -379,7 +380,7 @@ export function Implementation({ t }: { t: Dict["impl"] }) {
           art={["rocket_launch", "strategy", "tune", "event_available"]}
         />
         {/* Six equal step cards: number badge, icon beside title, description starting on the same line in every card */}
-        <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:auto-rows-fr gap-4 lg:gap-5">
+        <Rail className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:auto-rows-fr gap-4 lg:gap-5">
           {t.steps.map(([title, d], k) => (
             <Reveal
               as="article"
@@ -405,7 +406,7 @@ export function Implementation({ t }: { t: Dict["impl"] }) {
               </div>
             </Reveal>
           ))}
-        </div>
+        </Rail>
       </div>
     </section>
   );
@@ -508,7 +509,7 @@ export function Engagement({ t }: { t: Dict["engagement"] }) {
           </svg>
         </div>
 
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 p-6 sm:p-8 lg:p-12">
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 p-5 sm:p-8 lg:p-12">
           <div className="lg:col-span-5 flex flex-col gap-5 justify-center">
             <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 border border-white/15 pl-1 pr-4 py-1 text-xs font-extrabold uppercase tracking-[.12em] text-green-glow">
               <span className="w-7 h-7 rounded-full bg-green text-white flex items-center justify-center"><Icon name="sell" className="text-base" /></span>
@@ -531,7 +532,7 @@ export function Engagement({ t }: { t: Dict["engagement"] }) {
 
           {/* Configurator: each factor is a module switched on in the plan */}
           <div className="lg:col-span-7">
-            <div className="rounded-3xl bg-white/[.06] border border-white/15 backdrop-blur-md p-5 sm:p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]">
+            <div className="rounded-3xl bg-white/[.06] border border-white/15 backdrop-blur-md p-4 sm:p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]">
               <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
                 <p className="text-xs font-bold uppercase tracking-[.14em] text-white/70">{t.listLabel}</p>
                 <span className="flex gap-1.5" aria-hidden="true">
@@ -540,14 +541,14 @@ export function Engagement({ t }: { t: Dict["engagement"] }) {
                   <span className="w-2.5 h-2.5 rounded-full bg-green-glow" />
                 </span>
               </div>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 sm:auto-rows-fr gap-3 pt-4">
+              <ul className="grid grid-cols-2 auto-rows-fr gap-2.5 sm:gap-3 pt-4">
                 {icons.map((i, k) => (
-                  <li key={i} className="group h-full flex items-center gap-3 rounded-2xl bg-white/[.05] border border-white/10 px-4 py-3.5 hover:bg-white/[.1] hover:border-green-glow/40 transition">
+                  <li key={i} className="group relative h-full flex max-sm:flex-col max-sm:items-start items-center gap-3 rounded-2xl bg-white/[.05] border border-white/10 p-3.5 sm:px-4 hover:bg-white/[.1] hover:border-green-glow/40 transition">
                     <span className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-green to-teal text-white flex items-center justify-center shadow-lg shadow-green/20">
                       <Icon name={i} className="text-xl" />
                     </span>
                     <span className="flex-1 text-sm font-semibold leading-snug">{t.items[k]}</span>
-                    <span aria-hidden="true" className="relative w-9 h-5 shrink-0 rounded-full bg-green/80 shadow-[inset_0_0_0_1px_rgba(127,224,188,.4)]">
+                    <span aria-hidden="true" className="max-sm:absolute max-sm:right-3 max-sm:top-3.5 relative w-9 h-5 shrink-0 rounded-full bg-green/80 shadow-[inset_0_0_0_1px_rgba(127,224,188,.4)]">
                       <span className="absolute right-0.5 top-0.5 w-4 h-4 rounded-full bg-white shadow" />
                     </span>
                   </li>

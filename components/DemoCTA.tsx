@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { Eyebrow, Icon } from "./ui";
+import { Rail } from "./Rail";
 import { FormFooter, Label, useLeadForm } from "./LeadForm";
 import type { Dict } from "@/lib/i18n";
 
@@ -55,6 +56,7 @@ export default function DemoCTA({ t }: { t: Dict["demo"] }) {
           <p className="text-base text-slate leading-relaxed max-w-[42rem]">{t.p2}</p>
 
           <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Rail className="sm:contents" label={t.eyebrow}>
             {OFFICES.map((o) => (
               <div key={o.k} className={`group flex items-start gap-4 rounded-2xl bg-white border border-line p-4 hover:border-green/40 hover:shadow-[0_18px_40px_-28px_rgba(14,127,89,.5)] transition ${o.k === "india" ? "sm:col-span-2" : ""}`}>
                 <span className="relative w-11 h-11 shrink-0 rounded-xl bg-green-tint text-green-ink flex items-center justify-center group-hover:bg-green group-hover:text-white transition-colors">
@@ -71,6 +73,7 @@ export default function DemoCTA({ t }: { t: Dict["demo"] }) {
                 </span>
               </div>
             ))}
+            </Rail>
             <a href="mailto:info@digimabble.com" className="group flex items-start gap-4 rounded-2xl bg-navy text-white p-4 hover:bg-[#0f3152] transition">
               <span className="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-green to-teal flex items-center justify-center">
                 <Icon name="mail" className="text-xl" />
