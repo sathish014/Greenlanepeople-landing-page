@@ -1,143 +1,128 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState, type FormEvent } from "react";
+import { motion } from "motion/react";
 import { Eyebrow, Icon } from "./ui";
-import Lazy3D from "./three/Lazy3D";
+import { FormFooter, Label, useLeadForm } from "./LeadForm";
 import type { Dict } from "@/lib/i18n";
 
-const FIELD = "rounded-xl bg-white px-4 py-3 text-sm text-navy w-full";
-type Status = "idle" | "sending" | "ok" | "error";
+const OFFICES = [
+  { k: "belgium", flag: "BE", lines: ["Avenue Eiffel 8, 1300 Wavre, Belgium"] },
+  { k: "estonia", flag: "EE", lines: ["Tartu mnt 67/1, 10115 Tallinn, Estonia"] },
+  { k: "india", flag: "IN", lines: ["No.66/19, 8th street, Gopalapuram, Gandhinagar", "Vellore - 632 006, Tamil Nadu, India"] },
+] as const;
+const PHONES = [
+  ["BE", "+32 467 85 99 60", "+32467859960"],
+  ["IN", "+91 81970 17799", "+918197017799"],
+] as const;
 
+/** Get started: contact details and offices on the left, a contact form on the right. */
 export default function DemoCTA({ t }: { t: Dict["demo"] }) {
-  const formRef = useRef<HTMLFormElement>(null);
-  const [status, setStatus] = useState<Status>("idle");
-  const [err, setErr] = useState("");
-  const [bad, setBad] = useState<string[]>([]);
-
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const f = e.currentTarget;
-    const data = new FormData(f);
-    setErr("");
-    if (data.get("website")) return; // honeypot
-    const missing = ["name", "org", "country"].filter((n) => !String(data.get(n) || "").trim());
-    if (!/^\S+@\S+\.\S+$/.test(String(data.get("email") || ""))) missing.push("email");
-    setBad(missing);
-    if (missing.length || !data.get("consent")) {
-      setErr(t.errRequired);
-      (f.elements.namedItem(missing[0] || "consent") as HTMLElement | null)?.focus();
-      return;
-    }
-    setStatus("sending");
-    try {
-      const r = await fetch("/api/demo", { method: "POST", body: JSON.stringify(Object.fromEntries(data)), headers: { "Content-Type": "application/json" } });
-      if (!r.ok) throw new Error();
-      setStatus("ok");
-      f.reset();
-    } catch {
-      setStatus("error");
-      setErr(t.errNetwork);
-    }
-  };
-
-  const field = (name: string) => ({
-    name,
-    className: `${FIELD} ${bad.includes(name) ? "field-err" : ""}`,
-    "aria-invalid": bad.includes(name) || undefined,
-    onInput: () => bad.includes(name) && setBad((b) => b.filter((x) => x !== name)),
-  });
+  const { status, err, submit, field } = useLeadForm("contact", ["name", "message"], t);
 
   return (
-    <section id="demo" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 scroll-mt-20 lg:scroll-mt-24">
-      <motion.div
-        initial={{ opacity: 0, y: 40, scale: 0.98 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }}
-        className="relative rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden bg-navy text-white grid grid-cols-1 lg:grid-cols-12"
-      >
-        <div className="absolute -left-40 -top-40 w-[560px] h-[560px] rounded-full" style={{ background: "radial-gradient(closest-side,rgba(22,163,106,.25),transparent)" }} aria-hidden="true" />
-        <div className="absolute -right-20 -bottom-20 w-[460px] h-[460px] rounded-full" style={{ background: "radial-gradient(closest-side,rgba(22,163,106,.12),transparent)" }} aria-hidden="true" />
-        {/* 3D AI core, decorative */}
-        <Lazy3D kind="core" className="hidden lg:block absolute left-[18%] -bottom-24 w-[380px] h-[380px] opacity-40" />
-        <div className="relative lg:col-span-5 p-6 sm:p-8 lg:p-12 flex flex-col gap-6 lg:self-center">
-          <Eyebrow dark icon="event_available">{t.eyebrow}</Eyebrow>
-          <h2 className="h2-md font-extrabold">
-            {t.h[0]} <span className="text-green-glow">{t.h[1]}</span>
+    <section id="demo" className="relative overflow-hidden scroll-mt-20 lg:scroll-mt-24">
+      {/* No-JS fallback target for "Book a demo" links */}
+      <span id="book-demo" className="absolute top-0" aria-hidden="true" />
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-x-0 top-0 h-[70%] bg-gradient-to-b from-mint to-white" />
+        <div className="absolute -left-40 top-20 w-[34rem] h-[34rem] rounded-full bg-green/10 blur-3xl" />
+        <div className="absolute -right-40 bottom-0 w-[34rem] h-[34rem] rounded-full bg-purple/10 blur-3xl" />
+        <div
+          className="absolute inset-0 opacity-50"
+          style={{
+            backgroundImage: "radial-gradient(rgba(14,127,89,.16) 1px, transparent 1px)",
+            backgroundSize: "22px 22px",
+            maskImage: "radial-gradient(ellipse 50% 60% at 25% 45%, #000 20%, transparent 70%)",
+            WebkitMaskImage: "radial-gradient(ellipse 50% 60% at 25% 45%, #000 20%, transparent 70%)",
+          }}
+        />
+      </div>
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        {/* Left: pitch and contact directory */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
+          className="lg:col-span-7 flex flex-col gap-5"
+        >
+          <Eyebrow icon="event_available">{t.eyebrow}</Eyebrow>
+          <h2 className="h2-xl font-extrabold text-navy leading-tight">
+            {t.h[0]} <span className="text-green-ink">{t.h[1]}</span>
           </h2>
-          <p className="text-base text-white/80 leading-relaxed">
-            {t.p}
-          </p>
-          <ul className="flex flex-col gap-2.5 text-sm font-semibold">
-            <li className="flex items-center gap-2.5"><Icon name="forum" className="text-green-glow" />{t.points[0]}</li>
-            <li className="flex items-center gap-2.5"><Icon name="explore" className="text-green-glow" />{t.points[1]}</li>
-            <li className="flex items-start gap-2.5"><Icon name="auto_awesome" className="text-green-glow" />{t.points[2]}</li>
-          </ul>
-          <a href="mailto:info@digimabble.com" className="self-start inline-flex items-center gap-2 rounded-xl bg-white/10 btn-sm font-bold hover:bg-white/20 transition-colors">
-            <Icon name="mail" className="text-base" />
-            info@digimabble.com
-          </a>
-        </div>
-        <div className="relative lg:col-span-7 p-3 sm:p-6 lg:p-8 lg:self-center">
-          <form
-            ref={formRef}
-            onSubmit={submit}
-            noValidate
-            className="relative rounded-[1.6rem] sm:rounded-[2rem] bg-white text-navy p-5 sm:p-8 lg:p-10 grid grid-cols-1 sm:grid-cols-2 gap-4 shadow-[0_30px_80px_-30px_rgba(0,0,0,.5)]"
-          >
-            <h3 className="sm:col-span-2 text-2xl font-extrabold">{t.formTitle}</h3>
-            <label className="flex flex-col gap-1.5"><span className="text-xs font-bold text-slate">{t.name}</span><input {...field("name")} maxLength={120} autoComplete="name" required /></label>
-            <label className="flex flex-col gap-1.5"><span className="text-xs font-bold text-slate">{t.email}</span><input {...field("email")} maxLength={254} type="email" autoComplete="email" required /></label>
-            <label className="flex flex-col gap-1.5"><span className="text-xs font-bold text-slate">{t.org}</span><input {...field("org")} maxLength={160} autoComplete="organization" required /></label>
-            <label className="flex flex-col gap-1.5"><span className="text-xs font-bold text-slate">{t.role}</span><input {...field("role")} maxLength={120} autoComplete="organization-title" /></label>
-            <label className="flex flex-col gap-1.5"><span className="text-xs font-bold text-slate">{t.country}</span><input {...field("country")} maxLength={80} autoComplete="country-name" required /></label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-bold text-slate">{t.type}</span>
-              <select name="type" className={FIELD}>
-                {t.typeOptions.map((o) => <option key={o}>{o}</option>)}
-              </select>
-            </label>
-            <label className="sm:col-span-2 flex flex-col gap-1.5">
-              <span className="text-xs font-bold text-slate">{t.improve}</span>
-              <textarea name="message" rows={3} maxLength={2000} className={`${FIELD} resize-y`} />
-            </label>
-            <p className="sm:col-span-2 flex items-start gap-2 rounded-xl bg-[#FFF4DC] border border-[#E5C37A] px-4 py-3 text-xs font-semibold text-[#5B3B00]">
-              <Icon name="warning" className="text-base" />
-              {t.warning}
-            </p>
-            <label className="sm:col-span-2 flex items-start gap-3 text-sm text-slate">
-              <input type="checkbox" name="consent" className="mt-0.5 w-5 h-5 shrink-0 rounded" />
-              <span>{t.consent[0]} <a href="#" className="font-bold text-green-ink underline underline-offset-2">{t.consent[1]}</a>{t.consent[2]}</span>
-            </label>
-            <input className="absolute -left-[9999px]" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-            <motion.button
-              whileTap={{ scale: 0.98 }}
-              type="submit"
-              disabled={status === "sending"}
-              className="btn-shine sm:col-span-2 group inline-flex items-center justify-center gap-2 rounded-xl bg-green-ink text-white btn-lg font-bold hover:bg-green-deep transition-colors shadow-lg shadow-green/30 disabled:opacity-70"
-            >
-              {status === "sending" ? t.sending : t.submit}
-              <Icon name="send" className={`text-lg transition ${status === "sending" ? "translate-x-2 -translate-y-1 opacity-60" : "group-hover:translate-x-1"}`} />
-            </motion.button>
-            <AnimatePresence>
-              {status === "ok" && (
-                <motion.p
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  role="status"
-                  className="sm:col-span-2 rounded-xl bg-green-tint text-green-ink text-sm font-bold text-center py-3 px-4 flex items-center justify-center gap-2"
-                >
-                  <Icon name="check_circle" fill />
-                  {t.success}
-                </motion.p>
-              )}
-            </AnimatePresence>
-            <p className="sm:col-span-2 text-sm font-semibold text-[#B3261E] empty:hidden" role="alert">{err}</p>
-          </form>
-        </div>
-      </motion.div>
+          <p className="text-base sm:text-lg text-slate leading-relaxed max-w-[42rem]">{t.p}</p>
+          <p className="text-base text-slate leading-relaxed max-w-[42rem]">{t.p2}</p>
+
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {OFFICES.map((o) => (
+              <div key={o.k} className={`group flex items-start gap-4 rounded-2xl bg-white border border-line p-4 hover:border-green/40 hover:shadow-[0_18px_40px_-28px_rgba(14,127,89,.5)] transition ${o.k === "india" ? "sm:col-span-2" : ""}`}>
+                <span className="relative w-11 h-11 shrink-0 rounded-xl bg-green-tint text-green-ink flex items-center justify-center group-hover:bg-green group-hover:text-white transition-colors">
+                  <Icon name="location_on" className="text-xl" />
+                  <span className="absolute -right-1.5 -bottom-1.5 rounded-md bg-navy text-white text-[9px] font-extrabold px-1 py-px">{o.flag}</span>
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-extrabold uppercase tracking-[.14em] text-green-ink">{t[o.k]}</span>
+                  <address className="not-italic text-sm font-semibold text-navy leading-relaxed">
+                    {o.lines.map((l) => (
+                      <span key={l} className="block">{l}</span>
+                    ))}
+                  </address>
+                </span>
+              </div>
+            ))}
+            <a href="mailto:info@digimabble.com" className="group flex items-start gap-4 rounded-2xl bg-navy text-white p-4 hover:bg-[#0f3152] transition">
+              <span className="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-green to-teal flex items-center justify-center">
+                <Icon name="mail" className="text-xl" />
+              </span>
+              <span>
+                <span className="block text-[11px] font-extrabold uppercase tracking-[.14em] text-green-glow">{t.emailLabel}</span>
+                <span className="block text-sm font-semibold">info@digimabble.com</span>
+              </span>
+            </a>
+            <div className="flex items-start gap-4 rounded-2xl bg-white border border-line p-4">
+              <span className="w-11 h-11 shrink-0 rounded-xl bg-green-tint text-green-ink flex items-center justify-center">
+                <Icon name="call" className="text-xl" />
+              </span>
+              <span>
+                <span className="block text-[11px] font-extrabold uppercase tracking-[.14em] text-green-ink">{t.callLabel}</span>
+                {PHONES.map(([c, label, tel]) => (
+                  <a key={tel} href={`tel:${tel}`} className="block text-sm font-semibold text-navy hover:text-green-ink">
+                    <span className="text-slate text-xs font-bold mr-1.5">{c}</span>
+                    {label}
+                  </a>
+                ))}
+              </span>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Right: contact form */}
+        <motion.form
+          onSubmit={submit}
+          noValidate
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.8, delay: 0.1, ease: [0.2, 0.7, 0.2, 1] }}
+          className="lg:col-span-5 relative rounded-[2rem] bg-white border border-line p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-4 shadow-[0_40px_90px_-40px_rgba(11,37,64,.4)]"
+        >
+          <span aria-hidden="true" className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-gradient-to-r from-green via-teal to-purple" />
+          <h3 className="sm:col-span-2 text-2xl font-extrabold text-navy flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-green-tint text-green-ink flex items-center justify-center"><Icon name="forum" className="text-xl" /></span>
+            {t.formTitle}
+          </h3>
+          <div className="sm:col-span-2 flex flex-col gap-1.5"><Label htmlFor="contact-name">{t.cName}</Label><input {...field("name")} maxLength={120} autoComplete="name" required /></div>
+          <div className="sm:col-span-2 flex flex-col gap-1.5"><Label htmlFor="contact-email">{t.cEmail}</Label><input {...field("email")} maxLength={254} type="email" autoComplete="email" required /></div>
+            <div className="flex flex-col gap-1.5"><Label htmlFor="contact-phone">{t.cPhone}</Label><input {...field("phone")} maxLength={40} type="tel" autoComplete="tel" /></div>
+            <div className="flex flex-col gap-1.5"><Label htmlFor="contact-org">{t.cOrg}</Label><input {...field("org")} maxLength={160} autoComplete="organization" /></div>
+          <div className="sm:col-span-2 flex flex-col gap-1.5">
+            <Label htmlFor="contact-message">{t.cHelp}</Label>
+            <textarea {...field("message")} rows={4} maxLength={2000} placeholder={t.cHelpPh} required />
+          </div>
+          <FormFooter t={t} kind="contact" status={status} err={err} submit={t.cSubmit} />
+        </motion.form>
+      </div>
     </section>
   );
 }

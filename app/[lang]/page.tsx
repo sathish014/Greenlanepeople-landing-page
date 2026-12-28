@@ -6,6 +6,7 @@ import Platform from "@/components/Platform";
 import Capabilities from "@/components/Capabilities";
 import HowItWorks from "@/components/HowItWorks";
 import DemoCTA from "@/components/DemoCTA";
+import DemoModal from "@/components/DemoModal";
 import Consent from "@/components/Consent";
 import { About, ChannelStrip, Engagement, Faq, Footer, GlobalTrust, Implementation, WhoWeServe } from "@/components/Sections";
 import { getDictionary, hasLocale } from "@/lib/i18n";
@@ -34,6 +35,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <DemoCTA t={t.demo} />
       </main>
       <Footer t={t.footer} />
+      <DemoModal t={t.demo} />
       <Consent t={t.consent} />
     </>
   );

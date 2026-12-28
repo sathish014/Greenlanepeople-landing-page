@@ -15,12 +15,20 @@ export default function Consent({ t }: { t: Dict["consent"] }) {
     try {
       stored = localStorage.getItem(KEY);
     } catch {}
-    const t = stored ? undefined : setTimeout(() => setOpen(true), 1200);
-    const on = () => setOpen(true);
-    window.addEventListener("gl:open-consent", on);
+    // Nothing non-essential loads before consent, so the banner waits for the first scroll:
+    // the whole hero (copy, CTAs, trust strip, product scene) stays clear on the first screen.
+    const show = () => setOpen(true);
+    const onScroll = () => {
+      if (window.scrollY > 40) {
+        show();
+        window.removeEventListener("scroll", onScroll);
+      }
+    };
+    if (!stored) window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("gl:open-consent", show);
     return () => {
-      clearTimeout(t);
-      window.removeEventListener("gl:open-consent", on);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("gl:open-consent", show);
     };
   }, []);
 
@@ -40,7 +48,7 @@ export default function Consent({ t }: { t: Dict["consent"] }) {
           animate={{ y: 0 }}
           exit={{ y: "130%" }}
           transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
-          className="fixed left-3 right-3 bottom-3 sm:left-4 sm:right-4 sm:bottom-4 z-50 mx-auto max-w-2xl rounded-2xl bg-white border border-line shadow-[0_20px_60px_-20px_rgba(11,37,64,.45)] p-4 sm:p-6"
+          className="fixed left-3 right-3 bottom-3 sm:left-auto sm:right-5 sm:bottom-5 z-50 sm:w-[min(36rem,calc(100vw-2.5rem))] rounded-2xl bg-white border border-line shadow-[0_20px_60px_-20px_rgba(11,37,64,.45)] p-3.5 sm:p-6"
           role="dialog"
           aria-modal="false"
           aria-labelledby="consent-title"
@@ -50,7 +58,7 @@ export default function Consent({ t }: { t: Dict["consent"] }) {
               <Icon name="cookie" />
             </span>
             <div className="flex flex-col gap-3 sm:gap-4">
-              <p id="consent-title" className="text-[13px] sm:text-sm leading-snug sm:leading-normal text-navy">
+              <p id="consent-title" className="text-[12.5px] sm:text-sm leading-snug sm:leading-normal text-navy">
                 <strong>{t.title}</strong> {t.body}
                 <span className="hidden sm:inline"> {t.more}</span>
               </p>

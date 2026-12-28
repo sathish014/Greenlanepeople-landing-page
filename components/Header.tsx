@@ -183,7 +183,7 @@ export default function Header({ t, lang }: { t: Dict["nav"]; lang: Locale }) {
           <div className="flex items-center gap-3">
             <LangPicker lang={lang} label={t.language} className="hidden md:block" />
             <Magnetic
-              href="#demo"
+              href="#book-demo"
               className="magnetic btn-shine group hidden sm:inline-flex items-center gap-2 whitespace-nowrap h-12 rounded-xl bg-green-ink px-5 text-[15px] font-bold text-white shadow-lg shadow-green/30 hover:bg-green-deep transition-colors"
             >
               {t.cta}
@@ -229,7 +229,7 @@ export default function Header({ t, lang }: { t: Dict["nav"]; lang: Locale }) {
                 <div className="mt-3 pt-3 border-t border-line flex items-center gap-3">
                   <LangPicker up lang={lang} label={t.language} className="md:hidden" />
                   <a
-                    href="#demo"
+                    href="#book-demo"
                     onClick={() => setOpen(false)}
                     className="flex-1 sm:hidden h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-green-ink font-bold text-white shadow-lg shadow-green/30 hover:bg-green-deep transition-colors"
                   >

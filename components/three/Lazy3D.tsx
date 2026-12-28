@@ -43,7 +43,7 @@ export default function Lazy3D({ kind, className = "", fallback, label = "" }: {
   }, [ok]);
 
   return (
-    <div ref={ref} className={className} aria-hidden={kind === "core" ? true : undefined}>
+    <div ref={ref} className={className} aria-hidden={kind === "core" || !label ? true : undefined}>
       {!ok ? fallback : mounted && (kind === "globe" ? <Globe active={active} reduce={reduce} label={label} /> : <AICore active={active} reduce={reduce} />)}
     </div>
   );
