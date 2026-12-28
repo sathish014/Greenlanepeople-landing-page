@@ -22,6 +22,47 @@ const ll = (lat: number, lon: number, r = RAD) => {
   return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t));
 };
 
+// Rough continent outlines as [lon, lat] rings: enough to read as a dotted Earth, small enough to ship inline.
+const LAND: number[][][] = [
+  [[-168,66],[-156,71],[-140,70],[-120,70],[-95,72],[-80,73],[-65,62],[-56,52],[-66,45],[-70,42],[-76,35],[-81,31],[-80,25],[-84,30],[-90,29],[-97,26],[-97,21],[-92,18],[-87,21],[-84,15],[-78,8],[-83,8],[-92,14],[-105,20],[-110,23],[-117,32],[-123,38],[-124,46],[-130,55],[-140,60],[-152,58],[-165,60]],
+  [[-55,60],[-44,60],[-20,70],[-18,80],[-35,83],[-60,82],[-70,77],[-58,70]],
+  [[-80,9],[-72,12],[-60,10],[-50,0],[-35,-5],[-39,-15],[-48,-26],[-58,-38],[-65,-42],[-68,-52],[-74,-52],[-73,-40],[-71,-25],[-70,-18],[-76,-14],[-81,-5],[-79,2]],
+  [[-10,36],[-9,43],[-2,44],[-5,48],[2,51],[8,54],[8,57],[5,62],[14,67],[25,71],[40,68],[45,66],[60,68],[60,55],[50,45],[40,43],[28,41],[26,38],[22,37],[20,40],[14,40],[16,38],[12,44],[8,44],[3,42],[-1,37]],
+  [[-6,50],[1,51],[0,53],[-2,57],[-5,58],[-6,56],[-3,54],[-5,52]],
+  [[-17,21],[-16,12],[-8,4],[5,4],[9,4],[9,-1],[12,-6],[13,-12],[12,-17],[15,-27],[18,-34],[25,-34],[33,-27],[35,-20],[40,-15],[40,-10],[39,-4],[43,0],[51,11],[43,12],[37,20],[33,31],[20,32],[10,37],[-2,35],[-10,30]],
+  [[26,41],[36,36],[35,32],[43,13],[52,16],[59,22],[57,26],[66,25],[72,21],[77,8],[80,13],[80,16],[87,22],[92,22],[98,16],[101,2],[104,1],[104,10],[109,12],[106,20],[110,21],[117,24],[121,31],[122,40],[126,38],[129,35],[130,42],[140,48],[142,54],[135,55],[140,60],[155,60],[163,62],[180,66],[180,70],[160,70],[140,73],[110,77],[100,78],[80,73],[68,70],[60,68],[60,55],[50,45],[40,43]],
+  [[130,31],[132,34],[136,35],[140,36],[142,40],[141,45],[144,43],[140,40],[137,37],[131,33]],
+  [[95,5],[105,-6],[115,-8],[120,-9],[125,-8],[118,-4],[119,1],[117,7],[110,2],[104,-2]],
+  [[131,-1],[141,-3],[150,-10],[141,-9],[135,-4]],
+  [[114,-22],[114,-34],[118,-35],[124,-33],[131,-31],[138,-35],[141,-38],[147,-39],[150,-37],[153,-28],[153,-25],[146,-19],[142,-11],[136,-12],[136,-15],[130,-12],[126,-14],[122,-18]],
+  [[172,-34],[178,-38],[174,-41],[171,-45],[167,-46],[172,-41]],
+  [[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]],
+];
+function onLand(lon: number, lat: number) {
+  if (lat < -72) return true;
+  for (const poly of LAND) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    if (inside) return true;
+  }
+  return false;
+}
+// Split an even dot field into land and sea dots.
+function earthDots(n: number, r: number) {
+  const all = fibSphere(n, r), land: number[] = [], sea: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const x = all[i * 3], y = all[i * 3 + 1], z = all[i * 3 + 2];
+    const lat = (Math.asin(y / r) * 180) / Math.PI;
+    let lon = (Math.atan2(z, -x) * 180) / Math.PI - 180;
+    if (lon < -180) lon += 360;
+    (onLand(lon, lat) ? land : i % 3 === 0 ? sea : null)?.push(x, y, z);
+  }
+  return { land: new Float32Array(land), sea: new Float32Array(sea) };
+}
+
 // lat, lon, colour, HQ?
 const SITES: [number, number, number, boolean][] = [
   [50.72, 4.61, COL.green, true], [59.43, 24.75, COL.teal, true], [12.92, 79.13, COL.purple, true],
@@ -54,7 +95,7 @@ function GlobeScene({ reduce }: { reduce: boolean }) {
     return () => window.removeEventListener("pointermove", on);
   }, []);
 
-  const dots = useMemo(() => fibSphere(2200, RAD), []);
+  const dots = useMemo(() => earthDots(9000, RAD), []);
   const atm = useMemo(() => atmosphereTexture(), []);
   const pins = useMemo(() => {
     let r = 0;
@@ -117,9 +158,15 @@ function GlobeScene({ reduce }: { reduce: boolean }) {
         </mesh>
         <points>
           <bufferGeometry>
-            <bufferAttribute attach="attributes-position" args={[dots, 3]} />
+            <bufferAttribute attach="attributes-position" args={[dots.sea, 3]} />
           </bufferGeometry>
-          <pointsMaterial color={0xffffff} size={0.028} transparent opacity={0.6} />
+          <pointsMaterial color={0x6fa3c7} size={0.018} transparent opacity={0.35} />
+        </points>
+        <points>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position" args={[dots.land, 3]} />
+          </bufferGeometry>
+          <pointsMaterial color={0x7fe0bc} size={0.034} transparent opacity={0.95} />
         </points>
         {[-60, -30, 0, 30, 60].map((l) => (
           <mesh key={l} rotation={[Math.PI / 2, 0, 0]} position={[0, RAD * Math.sin((l * Math.PI) / 180), 0]}>

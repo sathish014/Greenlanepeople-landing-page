@@ -3,7 +3,7 @@
 // and a best-effort per-IP rate limit (in-memory: per server instance, resets on restart).
 
 const MAX_BODY = 8 * 1024;
-const LIMITS = { name: 120, email: 254, org: 160, role: 120, country: 80, type: 80, message: 2000 } as const;
+const LIMITS = { name: 120, email: 254, phone: 40, org: 160, role: 120, size: 80, message: 2000 } as const;
 type Field = keyof typeof LIMITS;
 
 const WINDOW_MS = 10 * 60 * 1000;
@@ -63,7 +63,10 @@ export async function POST(req: Request) {
     if (v.length > LIMITS[k]) tooLong.push(k);
     data[k] = v;
   }
-  const missing: string[] = (["name", "org", "country"] as const).filter((k) => !data[k]);
+  // "demo" comes from the Book a demo dialog, "contact" from the Get started form.
+  const kind = b.kind === "contact" ? "contact" : "demo";
+  const required: Field[] = kind === "contact" ? ["name", "message"] : ["name", "org"];
+  const missing: string[] = required.filter((k) => !data[k]);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) missing.push("email");
   const consent = b.consent === true || b.consent === "on";
 

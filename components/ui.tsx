@@ -35,7 +35,7 @@ export function WindowBar({ title, right }: { title: string; right?: ReactNode }
       <span className="w-2.5 h-2.5 rounded-full bg-line" />
       <span className="w-2.5 h-2.5 rounded-full bg-line" />
       <span className="w-2.5 h-2.5 rounded-full bg-line" />
-      <span className="ml-2 truncate">{title}</span>
+      <span className="ml-2 leading-snug sm:truncate">{title}</span>
       {right}
     </div>
   );

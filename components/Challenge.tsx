@@ -11,8 +11,9 @@ const subscribeMobile = (cb: () => void) => {
 };
 import { BA_CHIPS, CHALLENGE_ICONS } from "@/lib/content";
 import type { Dict } from "@/lib/i18n";
-import { CARD, Icon, Eyebrow } from "./ui";
-import { Reveal, SplitHeading } from "./motion";
+import { Icon } from "./ui";
+import { Reveal } from "./motion";
+import SectionHead from "./SectionHead";
 
 type T = Dict["challenge"];
 
@@ -126,25 +127,54 @@ function BeforeAfter({ t }: { t: T }) {
 
 export default function Challenge({ t }: { t: T }) {
   return (
-    <section id="challenge" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 scroll-mt-20 lg:scroll-mt-24">
-      <header className="sec-head">
-        <div className="flex flex-col gap-4 lg:max-w-[47rem]">
-          <Reveal as="span"><Eyebrow icon="link_off">{t.eyebrow}</Eyebrow></Reveal>
-          <SplitHeading
-            className="h2-xl font-extrabold text-navy"
-            parts={[t.h[0], { t: t.h[1], c: "text-green-ink" }]}
-          />
-        </div>
-        <Reveal as="p" className="text-base text-slate max-w-md">{t.p}</Reveal>
-      </header>
+    <section id="challenge" className="relative overflow-hidden isolate scroll-mt-20 lg:scroll-mt-24">
+      {/* Background: mint wash, fading dot grid, soft brand orbs and faint rings behind the heading */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,#F2F8F5_0%,#FFFFFF_55%)]" />
+        <div
+          className="absolute inset-0 opacity-70"
+          style={{
+            backgroundImage: "radial-gradient(rgba(14,127,89,.16) 1px, transparent 1px)",
+            backgroundSize: "22px 22px",
+            maskImage: "radial-gradient(ellipse 70% 55% at 50% 0%, #000 30%, transparent 75%)",
+            WebkitMaskImage: "radial-gradient(ellipse 70% 55% at 50% 0%, #000 30%, transparent 75%)",
+          }}
+        />
+        <div className="absolute -top-40 left-[8%] w-[520px] h-[520px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(22,163,106,.14), transparent)" }} />
+        <div className="absolute -top-24 right-[6%] w-[480px] h-[480px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(118,84,214,.11), transparent)" }} />
+        <div className="absolute top-[40%] left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(32,183,176,.07), transparent)" }} />
+        <svg className="hidden lg:block absolute left-1/2 top-0 -translate-x-1/2 w-[1100px] h-[560px]" viewBox="0 0 1100 560" fill="none">
+          <circle cx="550" cy="40" r="260" stroke="rgba(14,127,89,.10)" />
+          <circle cx="550" cy="40" r="380" stroke="rgba(14,127,89,.08)" strokeDasharray="3 9" />
+          <circle cx="550" cy="40" r="500" stroke="rgba(118,84,214,.07)" />
+        </svg>
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-green/30 to-transparent" />
+      </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-12 lg:pt-14 lg:pb-14">
+      <SectionHead
+        eyebrow={t.eyebrow}
+        icon="link_off"
+        h={[t.h[0], { t: t.h[1], c: "text-green-ink" }]}
+        p={t.p}
+        art={["phone_missed", "link_off", "forum", "groups"]}
+      />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Four equal cards: icon and title side by side on one row, the description starts at the same line in every card */}
+        <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 sm:auto-rows-fr gap-4">
           {t.cards.map(([title, d], k) => (
-            <Reveal as="article" tilt d={k} key={k} className={CARD}>
-              <span className="pop row-span-2 w-12 h-12 rounded-2xl bg-green-tint text-green-ink flex items-center justify-center">
-                <Icon name={CHALLENGE_ICONS[k]} className="text-2xl" />
-              </span>
-              <h3 className="text-lg font-bold text-navy">{title}</h3>
+            <Reveal
+              as="article"
+              tilt
+              d={k}
+              key={k}
+              className="tilt hover-ring ring-grad h-full rounded-3xl bg-white border border-line p-5 flex flex-col gap-3"
+            >
+              <div className="flex items-center gap-3 min-h-[2.75rem]">
+                <span className="pop w-11 h-11 shrink-0 rounded-2xl bg-green-tint text-green-ink flex items-center justify-center">
+                  <Icon name={CHALLENGE_ICONS[k]} className="text-[22px]" />
+                </span>
+                <h3 className="text-base sm:text-[17px] font-bold text-navy leading-snug">{title}</h3>
+              </div>
               <p className="text-sm text-slate leading-relaxed">{d}</p>
             </Reveal>
           ))}
@@ -161,6 +191,7 @@ export default function Challenge({ t }: { t: T }) {
           {t.closing[0]} <span className="text-green-glow">{t.closing[1]}</span> {t.closing[2]}
         </p>
       </Reveal>
+      </div>
     </section>
   );
 }

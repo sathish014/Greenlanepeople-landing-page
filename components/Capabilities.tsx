@@ -3,8 +3,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Dict } from "@/lib/i18n";
-import { Eyebrow, Icon, Illustrative, WindowBar } from "./ui";
-import { Reveal, SplitHeading } from "./motion";
+import { Icon, Illustrative, WindowBar } from "./ui";
+import { Reveal } from "./motion";
+import SectionHead from "./SectionHead";
 
 type T = Dict["caps"];
 
@@ -58,6 +59,7 @@ function visual(i: number, t: T, illustrative: string): ReactNode {
               <Row tag={t.voice.rows[1][0]} cls="t-data">{t.voice.rows[1][1]}</Row>
             </div>
           </div>
+          {t.panels[0].note && <Illustrative text={t.panels[0].note} className="px-5 sm:px-6 pb-5 -mt-1.5 leading-relaxed items-start [&>.ms]:mt-px" />}
         </Frame>
       );
     case 1:
@@ -195,15 +197,45 @@ export default function Capabilities({ t, illustrative }: { t: T; illustrative: 
   const p = t.panels[tab];
 
   return (
-    <section id="capabilities" className="py-16 lg:py-24 scroll-mt-20 lg:scroll-mt-24">
+    <section id="capabilities" className="relative overflow-hidden isolate pt-12 pb-12 lg:pt-16 lg:pb-16 scroll-mt-20 lg:scroll-mt-24">
+      {/* Background: mint-to-white blend from the section above, a soft spotlight, dotted grid
+          and floating capability "tiles" outlined around the heading */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-mint to-white" />
+        <div className="absolute left-1/2 top-0 -translate-x-1/2 w-[1100px] h-[620px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(32,183,176,.10), transparent)" }} />
+        <div className="absolute -left-32 top-1/3 w-[460px] h-[460px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(22,163,106,.10), transparent)" }} />
+        <div className="absolute -right-32 top-1/4 w-[460px] h-[460px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(118,84,214,.10), transparent)" }} />
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: "linear-gradient(rgba(14,127,89,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(14,127,89,.06) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+            maskImage: "radial-gradient(ellipse 60% 45% at 50% 18%, #000 20%, transparent 75%)",
+            WebkitMaskImage: "radial-gradient(ellipse 60% 45% at 50% 18%, #000 20%, transparent 75%)",
+          }}
+        />
+        <svg className="hidden lg:block absolute left-1/2 top-6 -translate-x-1/2 w-[1150px] h-[420px]" viewBox="0 0 1150 420" fill="none">
+          <g stroke="rgba(14,127,89,.14)" strokeWidth="1.2">
+            <rect x="250" y="30" width="64" height="64" rx="16" transform="rotate(-10 282 62)" />
+            <rect x="840" y="40" width="56" height="56" rx="14" transform="rotate(12 868 68)" />
+            <rect x="200" y="300" width="44" height="44" rx="12" transform="rotate(8 222 322)" />
+            <rect x="910" y="290" width="48" height="48" rx="12" transform="rotate(-8 934 314)" />
+          </g>
+          <g stroke="rgba(118,84,214,.12)" strokeDasharray="3 7">
+            <path d="M282 94 C 300 180, 230 240, 222 300" />
+            <path d="M868 96 C 850 180, 930 230, 934 290" />
+          </g>
+          <g fill="rgba(32,183,176,.35)"><circle cx="575" cy="14" r="3" /><circle cx="400" cy="380" r="2.5" /><circle cx="760" cy="390" r="2.5" /></g>
+        </svg>
+      </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <header className="sec-head">
-          <div className="flex flex-col gap-4 lg:max-w-[47rem]">
-            <Reveal as="span"><Eyebrow icon="widgets">{t.eyebrow}</Eyebrow></Reveal>
-            <SplitHeading className="h2-xl font-extrabold text-navy" parts={[t.h[0], { t: t.h[1], c: "text-green-ink" }]} />
-          </div>
-          <Reveal as="p" className="text-base text-slate max-w-md">{t.p}</Reveal>
-        </header>
+        <SectionHead
+          eyebrow={t.eyebrow}
+          icon="widgets"
+          h={[t.h[0], { t: t.h[1], c: "text-green-ink" }]}
+          p={t.p}
+          art={["record_voice_over", "widgets", "integration_instructions", "insights"]}
+        />
 
         <span id="integrations" className="block relative -top-28 lg:-top-32" aria-hidden="true" />
         <Reveal>
@@ -244,8 +276,8 @@ export default function Capabilities({ t, illustrative }: { t: T; illustrative: 
             >
               <div className="lg:col-span-5 flex flex-col gap-4 px-1 sm:px-0">
                 <h3 className="text-2xl lg:text-3xl font-extrabold text-navy">{p.title}</h3>
-                <p className="text-slate">{p.desc}</p>
-                <ul className="flex flex-col gap-2.5 text-sm font-semibold text-navy">
+                <p className="text-base text-slate leading-relaxed">{p.desc}</p>
+                <ul className="flex flex-col gap-3 text-[15px] font-semibold text-navy">
                   {p.points.map((pt, i) => (
                     <motion.li key={pt} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i + 0.1 }} className="flex items-center gap-2.5">
                       <Icon name="check_circle" fill className={tab === 3 ? "text-purple" : "text-green-ink"} />
@@ -253,7 +285,6 @@ export default function Capabilities({ t, illustrative }: { t: T; illustrative: 
                     </motion.li>
                   ))}
                 </ul>
-                {p.note && <p className="text-xs text-slate">{p.note}</p>}
               </div>
               <motion.div
                 className="lg:col-span-7 min-w-0"
@@ -268,23 +299,6 @@ export default function Capabilities({ t, illustrative }: { t: T; illustrative: 
           </AnimatePresence>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-          {["notifications_active", "account_tree"].map((i, k) => (
-            <Reveal as="article" tilt d={k} key={i} className="tilt hover-ring ring-grad rounded-3xl bg-white border border-line p-6 flex gap-4">
-              <span className="pop w-12 h-12 rounded-2xl bg-green-tint text-green-ink flex items-center justify-center shrink-0">
-                <Icon name={i} className="text-2xl" />
-              </span>
-              <div>
-                <h3 className="text-lg font-bold text-navy">{t.lower[k][0]}</h3>
-                <p className="text-sm text-slate leading-relaxed mt-1">{t.lower[k][1]}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-        <p className="mt-5 flex items-start gap-2 text-xs text-slate">
-          <Icon name="info" className="text-sm" />
-          {t.demoNote}
-        </p>
       </div>
     </section>
   );
