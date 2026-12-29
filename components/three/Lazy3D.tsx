@@ -9,6 +9,8 @@ const AICore = dynamic(() => import("./AICore"), { ssr: false });
 
 let glCache: boolean | null = null;
 function webglOK() {
+  // Decorative only: skip WebGL on phones and small tablets, where it costs the most while scrolling.
+  if (window.innerWidth < 768) return false;
   if (glCache === null) {
     try {
       const c = document.createElement("canvas");
@@ -32,7 +34,14 @@ export default function Lazy3D({ kind, className = "", fallback, label = "" }: {
   useEffect(() => {
     if (!ok) return;
     const el = ref.current!;
-    const near = new IntersectionObserver(([e]) => e.isIntersecting && setMounted(true), { rootMargin: "600px 0px" });
+    // Load three.js while the browser is idle, not in the middle of a scroll frame.
+    let idle = 0;
+    const mount = () => {
+      if (idle) return;
+      const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+      idle = ric(() => setMounted(true), { timeout: 1500 } as IdleRequestOptions) as number;
+    };
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && mount(), { rootMargin: "800px 0px" });
     const vis = new IntersectionObserver(([e]) => setActive(e.isIntersecting));
     near.observe(el);
     vis.observe(el);

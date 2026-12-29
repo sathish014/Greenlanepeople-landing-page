@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useMotionValue, useReducedMotion, useSpring, type HTMLMotionProps } from "motion/react";
-import { Fragment, type CSSProperties, type ElementType, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, type CSSProperties, type ElementType, type MouseEvent, type ReactNode } from "react";
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 
@@ -66,6 +66,52 @@ export function Reveal({ as = "div", d = 0, tilt = false, children, style, onMou
 
 export type Part = string | { t: string; c: string };
 
+/**
+ * All screen sizes: measure the heading with no wrapping and shrink the font just enough
+ * that every line (each part ends with a <br>) fits the width. Never grows the font, and gives up
+ * (balanced wrapping) if the result would be smaller than 17px.
+ */
+function useFitLines(on: boolean) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!on || !el) return;
+    const apply = () => {
+      el.style.fontSize = "";
+      el.style.whiteSpace = "";
+      el.style.textWrap = "";
+      const base = parseFloat(getComputedStyle(el).fontSize);
+      el.style.whiteSpace = "nowrap";
+      const need = el.scrollWidth;
+      // The parent has a fixed width; the heading itself may shrink-wrap its (unwrapped) content.
+      const have = el.parentElement?.clientWidth ?? el.clientWidth;
+      if (need <= have) return;
+      const size = Math.floor(((base * have) / need) * 0.98 * 10) / 10;
+      if (size < 17) {
+        // Too long for one line per part at a readable size: wrap, but keep the lines even.
+        el.style.whiteSpace = "";
+        el.style.textWrap = "balance";
+        return;
+      }
+      el.style.fontSize = size + "px";
+    };
+    apply();
+    // Re-fit only when the available width changes (our own font change alters the height, not the width).
+    let lastW = el.parentElement?.clientWidth ?? 0;
+    const ro = new ResizeObserver(() => {
+      const w = el.parentElement?.clientWidth ?? 0;
+      if (w !== lastW) {
+        lastW = w;
+        apply();
+      }
+    });
+    ro.observe(el.parentElement ?? el);
+    document.fonts?.ready.then(apply);
+    return () => ro.disconnect();
+  }, [on]);
+  return ref;
+}
+
 /** Headline that reveals word by word with a 3D flip-up. */
 export function SplitHeading({
   parts,
@@ -73,6 +119,7 @@ export function SplitHeading({
   className = "",
   css = false,
   breaks = [],
+  fit = false,
   style,
 }: {
   parts: Part[];
@@ -81,9 +128,12 @@ export function SplitHeading({
   css?: boolean;
   /** indexes of parts that end a line (a <br> follows their last word) */
   breaks?: number[];
+  /** Keep every part on one line by scaling the font to the longest part (never above the normal size). */
+  fit?: boolean;
   style?: CSSProperties;
 }) {
   const reduce = useReducedMotion();
+  const fitRef = useFitLines(fit);
   const H = as === "h1" ? motion.h1 : motion.h2;
   let i = 0;
   const words = parts.flatMap((p, pi) => {
@@ -109,6 +159,7 @@ export function SplitHeading({
   }
   return (
     <H
+      ref={fitRef}
       className={className}
       aria-label={label}
       initial={reduce ? false : "hidden"}

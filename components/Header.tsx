@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type MouseEvent } from "react";
 import { NAV } from "@/lib/content";
 import { LANG_COOKIE, LOCALES, type Locale } from "@/lib/i18n/locales";
 import type { Dict } from "@/lib/i18n";
@@ -104,6 +104,21 @@ export default function Header({ t, lang }: { t: Dict["nav"]; lang: Locale }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
+  const [consentOpen, setConsentOpen] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => setConsentOpen(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener("gl:consent-open", on);
+    return () => window.removeEventListener("gl:consent-open", on);
+  }, []);
+  const topVisible = showTop && !consentOpen;
+  // The header is position: fixed, so "#top" alone does not scroll reliably: scroll the window itself.
+  const toTop = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    (document.getElementById("main") ?? document.body).focus({ preventScroll: true });
+  };
   const [active, setActive] = useState("home");
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
@@ -152,9 +167,11 @@ export default function Header({ t, lang }: { t: Dict["nav"]; lang: Locale }) {
       />
       <a
         href="#top"
+        onClick={toTop}
         aria-label={t.backToTop}
-        className={`fixed right-5 bottom-5 z-40 w-12 h-12 rounded-full bg-navy text-white flex items-center justify-center shadow-xl hover:bg-green-ink transition-all duration-300 ${showTop ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"}`}
-        tabIndex={showTop ? 0 : -1}
+        aria-hidden={!topVisible}
+        className={`fixed right-4 bottom-4 sm:right-5 sm:bottom-5 z-40 w-12 h-12 rounded-full bg-navy text-white flex items-center justify-center shadow-xl ring-2 ring-white/70 hover:bg-green-ink active:scale-95 transition-all duration-300 ${topVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"}`}
+        tabIndex={topVisible ? 0 : -1}
       >
         <Icon name="arrow_upward" />
       </a>

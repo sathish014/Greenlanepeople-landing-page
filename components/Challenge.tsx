@@ -13,6 +13,7 @@ import { BA_CHIPS, CHALLENGE_ICONS } from "@/lib/content";
 import type { Dict } from "@/lib/i18n";
 import { Icon } from "./ui";
 import { Reveal } from "./motion";
+import { Rail } from "./Rail";
 import SectionHead from "./SectionHead";
 
 type T = Dict["challenge"];
@@ -160,7 +161,7 @@ export default function Challenge({ t }: { t: T }) {
       />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Four equal cards: icon and title side by side on one row, the description starts at the same line in every card */}
-        <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 sm:auto-rows-fr gap-4">
+        <Rail className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 sm:auto-rows-fr gap-4">
           {t.cards.map(([title, d], k) => (
             <Reveal
               as="article"
@@ -178,7 +179,7 @@ export default function Challenge({ t }: { t: T }) {
               <p className="text-sm text-slate leading-relaxed">{d}</p>
             </Reveal>
           ))}
-        </div>
+        </Rail>
         <Reveal d={2} className="lg:col-span-7">
           <BeforeAfter t={t} />
         </Reveal>

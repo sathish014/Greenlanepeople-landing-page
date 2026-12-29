@@ -264,7 +264,8 @@ export default function Hero({ t }: { t: Dict["hero"] }) {
     const tick = () => {
       cx += (tx - cx) * 0.08;
       cy += (ty - cy) * 0.08;
-      const scroll = Math.min(window.scrollY / window.innerHeight, 1);
+      // Scroll lift only on large screens: on phones the scene sits right under the trust chips and must not ride up into them.
+      const scroll = window.innerWidth >= 1024 ? Math.min(window.scrollY / window.innerHeight, 1) : 0;
       scene.style.transform = `rotateY(${cx * 12}deg) rotateX(${-cy * 8}deg) translateY(${scroll * -60}px)`;
       raf = visible ? requestAnimationFrame(tick) : 0;
     };
@@ -335,7 +336,7 @@ export default function Hero({ t }: { t: Dict["hero"] }) {
           </div>
           <ul
             style={{ ["--d" as string]: 6 }}
-            className="enter max-sm:order-2 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 sm:max-w-[44rem]"
+            className="enter max-sm:order-2 relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 sm:max-w-[44rem]"
           >
             {t.trust.map((label, k) => (
               <li
@@ -353,7 +354,7 @@ export default function Hero({ t }: { t: Dict["hero"] }) {
 
         {/* Product scene: dark "AI command stage" — patient chat, incoming channels, live workflow, voice agent */}
         <div
-          className="enter-scene lg:col-span-6 relative h-[560px] sm:h-[600px] lg:h-auto lg:self-stretch lg:min-h-[580px] lg:max-xl:[zoom:.8]"
+          className="enter-scene lg:col-span-6 relative max-sm:mt-3 h-[560px] sm:h-[600px] lg:h-auto lg:self-stretch lg:min-h-[580px] lg:max-xl:[zoom:.8]"
           style={{ perspective: 1400 }}
         >
           <div ref={sceneRef} className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
@@ -446,7 +447,7 @@ export default function Hero({ t }: { t: Dict["hero"] }) {
 
             {/* Phone (front), popping out of the stage */}
             <div
-              className="absolute left-[calc(50%-125px)] sm:left-[3%] lg:left-0 top-[3%] w-[250px] sm:w-[262px]"
+              className="absolute left-[calc(50%-125px)] sm:left-[3%] lg:left-0 top-[3%] w-[250px] sm:w-[262px] max-sm:![transform:none]"
               style={{ transform: "translateZ(80px) rotateY(9deg) rotateX(2deg)" }}
             >
               <div className="float-a relative">
