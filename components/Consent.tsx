@@ -32,6 +32,11 @@ export default function Consent({ t }: { t: Dict["consent"] }) {
     };
   }, []);
 
+  // Tell the rest of the page (the back-to-top button) whether the banner covers the bottom corner.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("gl:consent-open", { detail: open }));
+  }, [open]);
+
   const choose = (v: "yes" | "no") => {
     try {
       localStorage.setItem(KEY, v);

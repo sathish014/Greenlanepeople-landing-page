@@ -141,7 +141,7 @@ export default function Platform({ t }: { t: Dict["platform"] }) {
                 </span>
               </div>
               <div className="ml-5 flex-1 min-h-7 w-0.5 flow-line" />
-              <div className="flex items-center gap-3 rounded-2xl bg-white/10 border border-white/15 p-3 backdrop-blur-sm">
+              <div className="flex items-center gap-3 rounded-2xl bg-white/10 border border-white/15 p-3">
                 <span className="w-11 h-11 rounded-xl bg-purple flex items-center justify-center shrink-0"><Icon name="auto_awesome" fill /></span>
                 <span className="text-sm font-bold">{t.ai.engine}</span>
                 <span className="ml-auto text-[11px] font-semibold text-white/70 hidden sm:inline">{t.ai.engineSub}</span>

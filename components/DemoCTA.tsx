@@ -26,8 +26,8 @@ export default function DemoCTA({ t }: { t: Dict["demo"] }) {
       <span id="book-demo" className="absolute top-0" aria-hidden="true" />
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-x-0 top-0 h-[70%] bg-gradient-to-b from-mint to-white" />
-        <div className="absolute -left-40 top-20 w-[34rem] h-[34rem] rounded-full bg-green/10 blur-3xl" />
-        <div className="absolute -right-40 bottom-0 w-[34rem] h-[34rem] rounded-full bg-purple/10 blur-3xl" />
+        <div className="absolute -left-40 top-20 w-[34rem] h-[34rem] rounded-full bg-[radial-gradient(closest-side,rgba(22,163,106,0.16),transparent)]" />
+        <div className="absolute -right-40 bottom-0 w-[34rem] h-[34rem] rounded-full bg-[radial-gradient(closest-side,rgba(118,84,214,0.16),transparent)]" />
         <div
           className="absolute inset-0 opacity-50"
           style={{

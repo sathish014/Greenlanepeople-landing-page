@@ -211,9 +211,9 @@ function GlobeScene({ reduce }: { reduce: boolean }) {
 export default function Globe({ active, reduce, label }: { active: boolean; reduce: boolean; label: string }) {
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       camera={{ position: [0, 0, 10.2], fov: 36 }}
-      gl={{ antialias: true, alpha: true }}
+      gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
       frameloop={active && !reduce ? "always" : "demand"}
       aria-label={label}
       role="img"

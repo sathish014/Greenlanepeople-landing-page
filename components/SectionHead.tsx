@@ -95,12 +95,13 @@ export default function SectionHead({
   return (
     <header className={`relative flex flex-col items-center text-center gap-4 lg:gap-5 mb-10 lg:mb-12 ${className}`}>
       {art && <SideArt icons={art} dark={dark} />}
-      <div className="relative flex flex-col items-center gap-3 max-w-[56rem] 2xl:max-w-[68rem]">
+      <div className="relative w-full flex flex-col items-center gap-3 max-w-[56rem] 2xl:max-w-[68rem]">
         <Reveal as="span"><Eyebrow dark={dark} icon={icon}>{eyebrow}</Eyebrow></Reveal>
         <SplitHeading
           className={`h2-xl font-extrabold ${dark ? "" : "text-navy"}`}
           parts={h}
           breaks={h.length > 1 ? [0] : []}
+          fit={h.length > 1}
         />
       </div>
       {p && (

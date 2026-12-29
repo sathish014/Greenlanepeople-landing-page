@@ -105,7 +105,7 @@ export function GlobalTrust({ t, trust }: { t: Dict["global"]; trust: Dict["trus
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-12 lg:pt-24 lg:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 flex flex-col gap-6">
           <Reveal as="span"><Eyebrow dark icon="public">{t.eyebrow}</Eyebrow></Reveal>
-          <SplitHeading className="h2-xl font-extrabold" parts={[t.h[0], { t: t.h[1], c: "text-green-glow" }]} />
+          <SplitHeading className="h2-xl font-extrabold" parts={[t.h[0], { t: t.h[1], c: "text-green-glow" }]} breaks={[0]} fit />
           <Reveal as="p" className="text-base sm:text-lg text-white/75 leading-relaxed max-w-2xl">{t.p}</Reveal>
           <Rail dark className="flex flex-col gap-3">
             {["EU", "IN", ""].map((code, k) => [code, ...t.regions[k]]).map(([code, title, d], k) => (
@@ -155,7 +155,7 @@ export function GlobalTrust({ t, trust }: { t: Dict["global"]; trust: Dict["trus
 
               {/* Live header */}
               <div className="absolute left-5 right-5 top-5 z-10 flex items-start justify-between gap-3">
-                <div className="glass-dark rounded-2xl px-4 py-2.5 text-xs backdrop-blur-md">
+                <div className="glass-dark rounded-2xl px-4 py-2.5 text-xs !bg-[#0e2d4b]/85">
                   <p className="font-bold flex items-center gap-1.5">
                     <span className="relative flex w-2 h-2">
                       <span className="absolute inset-0 rounded-full bg-green animate-ping opacity-70" />
@@ -273,7 +273,7 @@ export function GlobalTrust({ t, trust }: { t: Dict["global"]; trust: Dict["trus
                 ].map(([code, pos, fl, tone], k) => (
                   <span
                     key={k}
-                    className={`glass-dark absolute z-10 lg:-translate-y-1/2 ${pos} ${fl} rounded-2xl p-2 pr-4 flex items-center gap-3 backdrop-blur-md shadow-[0_18px_40px_-18px_rgba(0,0,0,.7)]`}
+                    className={`glass-dark absolute z-10 lg:-translate-y-1/2 ${pos} ${fl} rounded-2xl p-2 pr-4 flex items-center gap-3 !bg-[#0e2d4b]/90 shadow-[0_18px_40px_-18px_rgba(0,0,0,.7)]`}
                   >
                     <span className={`relative w-10 h-10 rounded-xl bg-gradient-to-br ${tone} text-white flex items-center justify-center text-xs font-extrabold shadow-lg`}>
                       {code || (
@@ -349,9 +349,9 @@ export function Implementation({ t }: { t: Dict["impl"] }) {
       {/* Background: navy-to-mint blend under the Trust section, soft glows, masked dot grid and a step roadmap line */}
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/70 to-transparent" />
-        <div className="absolute -left-40 top-24 w-[34rem] h-[34rem] rounded-full bg-green/10 blur-3xl" />
-        <div className="absolute -right-40 bottom-0 w-[34rem] h-[34rem] rounded-full bg-purple/10 blur-3xl" />
-        <div className="absolute left-1/2 top-1/3 -translate-x-1/2 w-[60rem] h-[24rem] rounded-full bg-teal/[.07] blur-3xl" />
+        <div className="absolute -left-40 top-24 w-[34rem] h-[34rem] rounded-full bg-[radial-gradient(closest-side,rgba(22,163,106,0.16),transparent)]" />
+        <div className="absolute -right-40 bottom-0 w-[34rem] h-[34rem] rounded-full bg-[radial-gradient(closest-side,rgba(118,84,214,0.16),transparent)]" />
+        <div className="absolute left-1/2 top-1/3 -translate-x-1/2 w-[60rem] h-[24rem] rounded-full bg-[radial-gradient(closest-side,rgba(32,183,176,0.11),transparent)]" />
         <div
           className="absolute inset-0 opacity-[.5]"
           style={{
@@ -387,7 +387,7 @@ export function Implementation({ t }: { t: Dict["impl"] }) {
               tilt
               key={k}
               d={k % 3}
-              className="group relative h-full overflow-hidden rounded-3xl bg-white/90 backdrop-blur border border-navy/[.07] p-5 lg:p-6 flex flex-col gap-3 shadow-[0_18px_40px_-28px_rgba(11,37,64,.35)] hover:-translate-y-1 hover:shadow-[0_28px_60px_-30px_rgba(14,127,89,.45)] hover:border-green/30 transition-all"
+              className="group relative h-full overflow-hidden rounded-3xl bg-white/95 border border-navy/[.07] p-5 lg:p-6 flex flex-col gap-3 shadow-[0_18px_40px_-28px_rgba(11,37,64,.35)] hover:-translate-y-1 hover:shadow-[0_28px_60px_-30px_rgba(14,127,89,.45)] hover:border-green/30 transition-all"
             >
               <span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-green via-teal to-purple opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
               <span className="absolute right-5 top-4 text-5xl font-extrabold leading-none text-green/[.08] select-none" aria-hidden="true">
@@ -425,7 +425,7 @@ export function About({ t }: { t: Dict["about"] }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* DigiMabble: company card with its mark */}
         <Reveal className="lg:col-span-5 relative overflow-hidden rounded-3xl bg-navy text-white p-7 lg:p-9 flex flex-col gap-5">
-          <div aria-hidden="true" className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-green/20 blur-3xl pointer-events-none" />
+          <div aria-hidden="true" className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[radial-gradient(closest-side,rgba(22,163,106,0.32),transparent)] pointer-events-none" />
           <div className="relative flex items-center gap-3">
             <span className="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-green-glow to-teal text-navy flex items-center justify-center text-base font-black tracking-tight shadow-lg shadow-green/20" aria-hidden="true">
               DM
@@ -446,7 +446,7 @@ export function About({ t }: { t: Dict["about"] }) {
 
         {/* GreenLane AI: what it is, then the founder's photo and quote */}
         <Reveal d={1} className="lg:col-span-7 relative overflow-hidden rounded-3xl bg-mint border border-green/10 p-6 sm:p-7 lg:p-9 flex flex-col gap-6">
-          <div aria-hidden="true" className="absolute -right-24 -bottom-24 w-80 h-80 rounded-full bg-teal/15 blur-3xl pointer-events-none" />
+          <div aria-hidden="true" className="absolute -right-24 -bottom-24 w-80 h-80 rounded-full bg-[radial-gradient(closest-side,rgba(32,183,176,0.24),transparent)] pointer-events-none" />
           <div className="relative flex items-start gap-4">
             <span className="w-12 h-12 shrink-0 rounded-2xl bg-white text-green shadow-[0_10px_24px_-12px_rgba(14,127,89,.5)] flex items-center justify-center">
               <LogoMark className="w-8 h-8" />
@@ -499,8 +499,8 @@ export function Engagement({ t }: { t: Dict["engagement"] }) {
       {/* Dark "configuration studio": pitch and CTAs on the left, a live configurator panel on the right */}
       <Reveal className="relative overflow-hidden rounded-[2rem] bg-navy text-white shadow-[0_40px_100px_-40px_rgba(11,37,64,.7)]">
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-          <div className="absolute -left-32 -top-32 w-[30rem] h-[30rem] rounded-full bg-green/25 blur-3xl" />
-          <div className="absolute -right-32 -bottom-40 w-[32rem] h-[32rem] rounded-full bg-purple/25 blur-3xl" />
+          <div className="absolute -left-32 -top-32 w-[30rem] h-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(22,163,106,0.40),transparent)]" />
+          <div className="absolute -right-32 -bottom-40 w-[32rem] h-[32rem] rounded-full bg-[radial-gradient(closest-side,rgba(118,84,214,0.40),transparent)]" />
           <div className="absolute inset-0 opacity-[.07]" style={{ backgroundImage: "linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)", backgroundSize: "36px 36px" }} />
           <svg className="absolute right-0 top-0 h-full w-1/2 opacity-40" viewBox="0 0 400 400" preserveAspectRatio="xMaxYMid slice">
             {[120, 190, 260, 330].map((r) => (
@@ -532,7 +532,7 @@ export function Engagement({ t }: { t: Dict["engagement"] }) {
 
           {/* Configurator: each factor is a module switched on in the plan */}
           <div className="lg:col-span-7">
-            <div className="rounded-3xl bg-white/[.06] border border-white/15 backdrop-blur-md p-4 sm:p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]">
+            <div className="rounded-3xl bg-white/[.08] border border-white/15 p-4 sm:p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]">
               <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
                 <p className="text-xs font-bold uppercase tracking-[.14em] text-white/70">{t.listLabel}</p>
                 <span className="flex gap-1.5" aria-hidden="true">
@@ -592,8 +592,8 @@ export function Faq({ t }: { t: Dict["faq"] }) {
   return (
     <section id="faq" className="relative overflow-hidden bg-mint scroll-mt-20 lg:scroll-mt-24">
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-        <div className="absolute -left-40 top-10 w-[32rem] h-[32rem] rounded-full bg-green/10 blur-3xl" />
-        <div className="absolute -right-40 bottom-0 w-[32rem] h-[32rem] rounded-full bg-purple/10 blur-3xl" />
+        <div className="absolute -left-40 top-10 w-[32rem] h-[32rem] rounded-full bg-[radial-gradient(closest-side,rgba(22,163,106,0.16),transparent)]" />
+        <div className="absolute -right-40 bottom-0 w-[32rem] h-[32rem] rounded-full bg-[radial-gradient(closest-side,rgba(118,84,214,0.16),transparent)]" />
         <div
           className="absolute inset-0 opacity-50"
           style={{
@@ -618,7 +618,7 @@ export function Faq({ t }: { t: Dict["faq"] }) {
               <span className="absolute left-32 bottom-0 w-9 h-9 rounded-xl bg-navy shadow-lg text-green-glow flex items-center justify-center float-a"><Icon name="verified" className="text-lg" /></span>
             </div>
             <Reveal className="relative overflow-hidden rounded-3xl bg-navy text-white p-6 flex flex-col gap-4 shadow-[0_30px_60px_-30px_rgba(11,37,64,.7)]">
-              <div aria-hidden="true" className="absolute -right-16 -top-16 w-48 h-48 rounded-full bg-green/30 blur-3xl" />
+              <div aria-hidden="true" className="absolute -right-16 -top-16 w-48 h-48 rounded-full bg-[radial-gradient(closest-side,rgba(22,163,106,0.48),transparent)]" />
               <span className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-green to-teal flex items-center justify-center shadow-lg shadow-green/30">
                 <Icon name="support_agent" className="text-2xl" />
               </span>

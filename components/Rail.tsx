@@ -1,7 +1,7 @@
 "use client";
 
 import { Children, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { Icon } from "./ui";
 
 /**
@@ -24,6 +24,10 @@ export function Rail({
   const [active, setActive] = useState(0);
   const count = Children.count(children);
   const reduce = useReducedMotion();
+  const barRef = useRef<HTMLDivElement>(null);
+  // The bar is display:none from sm up, so this is only true on phones with the rail on screen.
+  const seen = useInView(barRef);
+  const still = reduce || !seen || active === count - 1;
 
   const onScroll = () => {
     const el = ref.current;
@@ -60,7 +64,7 @@ export function Rail({
         {children}
       </div>
       {count > 1 && (
-        <div className="sm:hidden mt-4 flex items-center gap-3" aria-hidden="true">
+        <div ref={barRef} className="sm:hidden mt-4 flex items-center gap-3" aria-hidden="true">
           <span className={`text-xs font-extrabold tabular-nums ${dark ? "text-white" : "text-navy"}`}>
             {String(active + 1).padStart(2, "0")}
             <span className={`font-semibold ${muted}`}> / {String(count).padStart(2, "0")}</span>
@@ -78,8 +82,8 @@ export function Rail({
           </span>
           <motion.span
             className={`inline-flex ${muted}`}
-            animate={reduce || active === count - 1 ? { x: 0, opacity: 0.4 } : { x: [0, -6, 0], opacity: 1 }}
-            transition={{ duration: 1.6, repeat: reduce || active === count - 1 ? 0 : Infinity, ease: "easeInOut" }}
+            animate={still ? { x: 0, opacity: 0.4 } : { x: [0, -6, 0], opacity: 1 }}
+            transition={{ duration: 1.6, repeat: still ? 0 : Infinity, ease: "easeInOut" }}
           >
             <Icon name="swipe_left" className="text-lg" />
           </motion.span>
