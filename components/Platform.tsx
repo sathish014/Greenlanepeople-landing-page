@@ -168,7 +168,7 @@ export default function Platform({ t }: { t: Dict["platform"] }) {
                 </span>
                 <h3 className="text-base sm:text-lg font-bold text-navy leading-snug">{t.cards[k][0]}</h3>
               </div>
-              <p className="text-sm text-slate leading-relaxed">{t.cards[k][1]}</p>
+              <p data-eq="platform" className="text-sm text-slate leading-relaxed">{t.cards[k][1]}</p>
               <div className="mt-auto pt-1">
                 <FlowRow icons={FLOWS[k]} delay={k * 0.5} />
               </div>

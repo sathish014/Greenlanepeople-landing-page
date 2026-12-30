@@ -15,10 +15,12 @@ function pickLocale(req: NextRequest): Locale {
   return prefs.find((p) => hasLocale(p.lang))?.lang as Locale | undefined ?? DEFAULT_LOCALE;
 }
 
+// "/" and the legal page URLs of the previous greenlaneai.com site (no locale prefix) go to the locale version.
 export function proxy(req: NextRequest) {
   const url = req.nextUrl.clone();
-  url.pathname = `/${pickLocale(req)}`;
+  const rest = url.pathname === "/" ? "" : url.pathname;
+  url.pathname = `/${pickLocale(req)}${rest}`;
   return NextResponse.redirect(url);
 }
 
-export const config = { matcher: "/" };
+export const config = { matcher: ["/", "/privacy-policy", "/terms-and-conditions", "/gdpr-compliance"] };

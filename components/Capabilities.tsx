@@ -239,7 +239,7 @@ export default function Capabilities({ t, illustrative }: { t: T; illustrative: 
 
         <span id="integrations" className="block relative -top-28 lg:-top-32" aria-hidden="true" />
         <Reveal>
-          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0" role="tablist" aria-label={t.tabsLabel}>
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 lg:[justify-content:safe_center]" role="tablist" aria-label={t.tabsLabel}>
             {TABS.map(([i, c], k) => (
               <button
                 key={i}

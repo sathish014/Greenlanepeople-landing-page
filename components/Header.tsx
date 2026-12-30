@@ -58,9 +58,9 @@ function LangPicker({ lang, label, className = "", up = false }: { lang: Locale;
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`${label}: ${current.label}`}
-        className={`inline-flex items-center gap-2 h-11 rounded-xl border border-green-ink/25 bg-green-tint pl-3.5 pr-3 xl:pl-3 xl:pr-2 text-sm font-bold text-green-ink shadow-[0_4px_14px_-8px_rgba(14,127,89,.45)] hover:border-green-ink/60 transition ${pending ? "opacity-60" : ""}`}
+        className={`inline-flex items-center gap-1.5 sm:gap-2 h-10 sm:h-11 rounded-xl border border-green-ink/25 bg-green-tint pl-2.5 pr-2 sm:pl-3.5 sm:pr-3 xl:pl-3 xl:pr-2 text-[13px] sm:text-sm font-bold text-green-ink shadow-[0_4px_14px_-8px_rgba(14,127,89,.45)] hover:border-green-ink/60 transition ${pending ? "opacity-60" : ""}`}
       >
-        <Flag code={lang} className="w-[22px] h-[15px]" />
+        <Flag code={lang} className="w-[20px] h-[14px] sm:w-[22px] sm:h-[15px]" />
         <span className="uppercase">{lang}</span>
         <Chevron open={open} />
       </button>
@@ -177,7 +177,7 @@ export default function Header({ t, lang }: { t: Dict["nav"]; lang: Locale }) {
       </a>
 
       <header id="top" className={`hdr enter-drop fixed top-0 inset-x-0 z-40 ${scrolled ? "scrolled" : ""}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[76px] lg:h-[88px] flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[76px] lg:h-[88px] flex items-center justify-between gap-2 sm:gap-4">
           <a href="#top" onClick={() => setOpen(false)} className="shrink-0" aria-label={t.homeLabel}>
             <Logo />
           </a>
@@ -197,8 +197,9 @@ export default function Header({ t, lang }: { t: Dict["nav"]; lang: Locale }) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
-            <LangPicker lang={lang} label={t.language} className="hidden md:block" />
+          {/* Language stays in the bar on every screen size; on phones Book a Demo lives in the menu */}
+          <div className="flex items-center gap-1.5 min-[390px]:gap-2 sm:gap-3">
+            <LangPicker lang={lang} label={t.language} />
             <Magnetic
               href="#book-demo"
               className="magnetic btn-shine group hidden sm:inline-flex items-center gap-2 whitespace-nowrap h-12 rounded-xl bg-green-ink px-5 text-[15px] font-bold text-white shadow-lg shadow-green/30 hover:bg-green-deep transition-colors"
@@ -209,7 +210,7 @@ export default function Header({ t, lang }: { t: Dict["nav"]; lang: Locale }) {
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
-              className="xl:hidden w-11 h-11 rounded-full border border-line bg-white text-navy flex items-center justify-center"
+              className="xl:hidden shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-line bg-white text-navy flex items-center justify-center"
               aria-label={open ? t.closeMenu : t.openMenu}
               aria-expanded={open}
               aria-controls="mobile-menu"
@@ -243,17 +244,14 @@ export default function Header({ t, lang }: { t: Dict["nav"]; lang: Locale }) {
                     {t[n.key]}
                   </motion.a>
                 ))}
-                <div className="mt-3 pt-3 border-t border-line flex items-center gap-3">
-                  <LangPicker up lang={lang} label={t.language} className="md:hidden" />
-                  <a
-                    href="#book-demo"
-                    onClick={() => setOpen(false)}
-                    className="flex-1 sm:hidden h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-green-ink font-bold text-white shadow-lg shadow-green/30 hover:bg-green-deep transition-colors"
-                  >
-                    {t.cta}
-                    <Icon name="arrow_forward" className="text-lg" />
-                  </a>
-                </div>
+                <a
+                  href="#book-demo"
+                  onClick={() => setOpen(false)}
+                  className="sm:hidden mt-3 h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-green-ink font-bold text-white shadow-lg shadow-green/30 hover:bg-green-deep transition-colors"
+                >
+                  {t.cta}
+                  <Icon name="arrow_forward" className="text-lg" />
+                </a>
               </nav>
             </motion.div>
           )}

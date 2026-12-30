@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { useParams } from "next/navigation";
 import { Icon } from "./ui";
 import type { Dict } from "@/lib/i18n";
 
@@ -68,6 +69,7 @@ export function Label({ htmlFor, children }: { htmlFor: string; children: ReactN
 
 /** Health-data warning, consent, honeypot, submit button and status lines. */
 export function FormFooter({ t, kind, status, err, submit, yellow }: { t: Dict["demo"]; kind: LeadKind; status: Status; err: string; submit: string; yellow?: boolean }) {
+  const { lang } = useParams<{ lang: string }>();
   return (
     <>
       <p className="sm:col-span-2 flex items-start gap-2 rounded-xl bg-[#FFF4DC] border border-[#E5C37A] px-4 py-2.5 text-xs font-semibold text-[#5B3B00]">
@@ -77,7 +79,8 @@ export function FormFooter({ t, kind, status, err, submit, yellow }: { t: Dict["
       <label className="sm:col-span-2 flex items-start gap-3 text-sm text-slate">
         <input type="checkbox" name="consent" id={`${kind}-consent`} className="mt-0.5 w-5 h-5 shrink-0 rounded accent-[#0E7F59]" />
         <span>
-          {t.consent[0]} <a href="#" className="font-bold text-green-ink underline underline-offset-2">{t.consent[1]}</a>
+          {t.consent[0]} {/* new tab, so what was typed in the form is kept */}
+          <a href={`/${lang}/privacy-policy`} target="_blank" rel="noopener" className="font-bold text-green-ink underline underline-offset-2">{t.consent[1]}</a>
           {t.consent[2]}
         </span>
       </label>

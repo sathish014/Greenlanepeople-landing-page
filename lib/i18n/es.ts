@@ -28,6 +28,7 @@ const es: Dict = {
     primary: "Reservar una demo en vivo",
     secondary: "Explorar la plataforma",
     trust: ["Voz, WhatsApp, SMS y chat web","IA supervisada por personas","Control de acceso y auditoría de flujos"],
+    badges: ["Seguro y privado","Conforme al RGPD","Enfocado en la salud","Preparado para el mundo"],
     trace: {
       kicker: "Atención de llamadas · Recepción",
       title: "Seguimiento del flujo",
@@ -68,7 +69,7 @@ const es: Dict = {
   },
   challenge: {
     eyebrow: "El reto",
-    h: ["La sanidad la conectan las personas.","Las operaciones también deberían estar conectadas."],
+    h: ["La sanidad la conectan las personas.","Las operaciones también deben estarlo."],
     p: "Las organizaciones sanitarias gestionan miles de interacciones diarias entre llamadas, mensajes, citas, sistemas administrativos y equipos internos. Cuando estos procesos funcionan por separado, se dedica un tiempo valioso a coordinar tareas rutinarias en lugar de apoyar a pacientes y equipos clínicos.",
     cards: [["Gran volumen de llamadas","Un gran volumen de llamadas y consultas de pacientes puede saturar la recepción, alargar los tiempos de respuesta y hacer que se pierdan oportunidades de ayudar."],["Comunicación fragmentada","Llamadas, mensajes y correos suelen ir por canales separados, lo que dificulta una comunicación y un seguimiento coherentes."],["Administración repetitiva","La coordinación de citas, los recordatorios, las solicitudes de información y las tareas administrativas rutinarias consumen un tiempo valioso del personal."],["Flujos desconectados","Cuando sistemas y equipos trabajan por separado, la información se fragmenta y resulta más difícil mantener la visibilidad operativa."]],
     chips: ["Llamadas", "Mensajería", "Correo", "Citas", "Sistemas administrativos", "Equipos internos", "Software sanitario", "Seguimientos"],
@@ -90,7 +91,7 @@ const es: Dict = {
   },
   caps: {
     eyebrow: "Capacidades de la plataforma",
-    h: ["Todo lo que los equipos sanitarios necesitan para","coordinar sus operaciones diarias."],
+    h: ["Lo que los equipos sanitarios necesitan","para coordinar el día a día."],
     p: "Descubre cómo GreenLane AI conecta la comunicación con los pacientes, la automatización inteligente y los flujos sanitarios en una sola plataforma operativa.",
     tabsLabel: "Demostraciones del producto",
     tabs: ["Recepción por voz con IA","Comunicación con pacientes","Coordinación de citas","Agentes de IA","Integraciones sanitarias"],
@@ -273,14 +274,16 @@ const es: Dict = {
       ["Plataforma", ["Por qué GreenLane", "Capacidades", "Cómo funciona", "Integraciones sanitarias"]],
       ["Soluciones", ["Hospitales", "Clínicas", "Clínicas dentales", "Grupos sanitarios"]],
       ["Empresa", ["Sobre GreenLane", "DigiMabble", "Europa, India, global", "Contacto"]],
-      ["Confianza y legal", ["Confianza y seguridad", "Política de privacidad", "Condiciones del servicio", "Política de cookies", "Accesibilidad", "Contacto de protección de datos"]],
+      ["Confianza y legal", ["Confianza y seguridad", "Política de privacidad", "Condiciones del servicio", "Cumplimiento del RGPD", "Contacto de protección de datos"]],
     ],
     cookieSettings: "Configuración de cookies",
     disclaimer:
       "GreenLane AI es una plataforma para organizaciones sanitarias, no un servicio de emergencias. Si necesitas ayuda médica urgente, llama a tu número local de emergencias.",
     copyright: "© 2026 GreenLane AI. Con tecnología de DigiMabble. Todos los derechos reservados.",
     legalLabel: "Legal",
-    legal: ["Privacidad", "Condiciones", "Cookies", "Accesibilidad"],
+    legal: ["Privacidad", "Condiciones", "RGPD"],
+    backHome: "Volver al inicio",
+    englishOnly: "Este documento está disponible en inglés.",
   },
   consent: {
     title: "Tu privacidad.",

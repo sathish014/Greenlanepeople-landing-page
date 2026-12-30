@@ -9,6 +9,7 @@ import DemoCTA from "@/components/DemoCTA";
 import DemoModal from "@/components/DemoModal";
 import PerfGuard from "@/components/PerfGuard";
 import Consent from "@/components/Consent";
+import EqualLines from "@/components/EqualLines";
 import { About, ChannelStrip, Engagement, Faq, Footer, GlobalTrust, Implementation, WhoWeServe } from "@/components/Sections";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 
@@ -35,10 +36,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <Faq t={t.faq} />
         <DemoCTA t={t.demo} />
       </main>
-      <Footer t={t.footer} />
+      <Footer t={t.footer} lang={lang} />
       <DemoModal t={t.demo} />
       <PerfGuard />
       <Consent t={t.consent} />
+      <EqualLines />
     </>
   );
 }

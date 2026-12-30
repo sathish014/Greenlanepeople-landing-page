@@ -141,9 +141,6 @@ export default function HowItWorks({ t }: { t: Dict["how"] }) {
                   );
                 })}
               </ol>
-              <p className="rounded-2xl bg-white/[.06] border border-white/10 border-l-4 border-l-green-glow px-5 py-4 text-sm font-semibold text-white/85">
-                {t.closing}
-              </p>
             </div>
 
             <div className="lg:col-span-7 hidden lg:flex justify-center">

@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { Eyebrow, Icon } from "./ui";
 import { Rail } from "./Rail";
+import { SplitHeading } from "./motion";
 import { FormFooter, Label, useLeadForm } from "./LeadForm";
 import type { Dict } from "@/lib/i18n";
 
@@ -39,21 +40,23 @@ export default function DemoCTA({ t }: { t: Dict["demo"] }) {
         />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-14 sm:pt-14 lg:py-20 grid grid-cols-1 xl:grid-cols-12 gap-10 lg:gap-12 items-start">
         {/* Left: pitch and contact directory */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
-          className="lg:col-span-7 flex flex-col gap-5"
+          className="xl:col-span-7 flex flex-col gap-5"
         >
-          <Eyebrow icon="event_available">{t.eyebrow}</Eyebrow>
-          <h2 className="h2-xl font-extrabold text-navy leading-tight">
-            {t.h[0]} <span className="text-green-ink">{t.h[1]}</span>
-          </h2>
-          <p className="text-base sm:text-lg text-slate leading-relaxed max-w-[42rem]">{t.p}</p>
-          <p className="text-base text-slate leading-relaxed max-w-[42rem]">{t.p2}</p>
+          {/* Phones: header centred like the other sections; desktop stays left-aligned */}
+          <div className="flex flex-col gap-5 max-sm:gap-4 max-sm:items-center max-sm:text-center">
+            <Eyebrow icon="event_available">{t.eyebrow}</Eyebrow>
+            <SplitHeading className="h2-xl font-extrabold text-navy" parts={[t.h[0], { t: t.h[1], c: "text-green-ink" }]} breaks={[0]} />
+
+            <p className="text-base sm:text-lg text-slate leading-relaxed max-w-[42rem] max-sm:[text-wrap:pretty]">{t.p}</p>
+            <p className="text-base text-slate leading-relaxed max-w-[42rem] max-sm:[text-wrap:pretty]">{t.p2}</p>
+          </div>
 
           <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Rail className="sm:contents" label={t.eyebrow}>
@@ -90,8 +93,9 @@ export default function DemoCTA({ t }: { t: Dict["demo"] }) {
               <span>
                 <span className="block text-[11px] font-extrabold uppercase tracking-[.14em] text-green-ink">{t.callLabel}</span>
                 {PHONES.map(([c, label, tel]) => (
-                  <a key={tel} href={`tel:${tel}`} className="block text-sm font-semibold text-navy hover:text-green-ink">
-                    <span className="text-slate text-xs font-bold mr-1.5">{c}</span>
+                  <a key={tel} href={`tel:${tel}`} className="flex items-baseline gap-2 text-sm font-semibold text-navy tabular-nums hover:text-green-ink">
+                    {/* fixed-width country code, so both numbers start at the same place */}
+                    <span className="w-5 shrink-0 text-slate text-xs font-bold">{c}</span>
                     {label}
                   </a>
                 ))}
@@ -108,7 +112,7 @@ export default function DemoCTA({ t }: { t: Dict["demo"] }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.8, delay: 0.1, ease: [0.2, 0.7, 0.2, 1] }}
-          className="lg:col-span-5 relative rounded-[2rem] bg-white border border-line p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-4 shadow-[0_40px_90px_-40px_rgba(11,37,64,.4)]"
+          className="xl:col-span-5 relative rounded-[2rem] bg-white border border-line p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-4 shadow-[0_40px_90px_-40px_rgba(11,37,64,.4)]"
         >
           <span aria-hidden="true" className="absolute inset-x-8 top-0 h-1 rounded-b-full bg-gradient-to-r from-green via-teal to-purple" />
           <h3 className="sm:col-span-2 text-2xl font-extrabold text-navy flex items-center gap-3">
