@@ -28,6 +28,7 @@ const nl: Dict = {
     primary: "Live demo boeken",
     secondary: "Ontdek het platform",
     trust: ["Spraak, WhatsApp, sms en webchat","AI onder menselijk toezicht","Toegangsbeheer en workflow-audit"],
+    badges: ["Veilig en privé","AVG-conform","Gericht op de zorg","Wereldwijd inzetbaar"],
     trace: {
       kicker: "Gespreksafhandeling · Receptie",
       title: "Workflowverloop",
@@ -273,14 +274,16 @@ const nl: Dict = {
       ["Platform", ["Waarom GreenLane", "Mogelijkheden", "Hoe het werkt", "Zorgintegraties"]],
       ["Oplossingen", ["Ziekenhuizen", "Klinieken", "Tandartspraktijken", "Zorggroepen"]],
       ["Bedrijf", ["Over GreenLane", "DigiMabble", "Europa, India, wereldwijd", "Contact"]],
-      ["Vertrouwen & juridisch", ["Vertrouwen & beveiliging", "Privacybeleid", "Servicevoorwaarden", "Cookiebeleid", "Toegankelijkheid", "Contact gegevensbescherming"]],
+      ["Vertrouwen & juridisch", ["Vertrouwen & beveiliging", "Privacybeleid", "Servicevoorwaarden", "AVG-naleving", "Contact gegevensbescherming"]],
     ],
     cookieSettings: "Cookie-instellingen",
     disclaimer:
       "GreenLane AI is een zakelijk platform voor zorgorganisaties, geen noodhulpdienst. Hebt u of iemand anders dringend medische hulp nodig, bel dan uw lokale alarmnummer.",
     copyright: "© 2026 GreenLane AI. Mogelijk gemaakt door DigiMabble. Alle rechten voorbehouden.",
     legalLabel: "Juridisch",
-    legal: ["Privacy", "Voorwaarden", "Cookies", "Toegankelijkheid"],
+    legal: ["Privacy", "Voorwaarden", "AVG"],
+    backHome: "Terug naar home",
+    englishOnly: "Dit document is beschikbaar in het Engels.",
   },
   consent: {
     title: "Uw privacy.",

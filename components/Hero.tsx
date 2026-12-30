@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { ConvoStep, Dict } from "@/lib/i18n";
 import { Icon } from "./ui";
 import { Magnetic, SplitHeading } from "./motion";
@@ -232,14 +232,37 @@ function VoiceTimer() {
   );
 }
 
-// Hero trust chips: icon and colour per item (Secure & Private, GDPR, Healthcare focused, Global ready)
-const TRUST_ICONS_HERO = ["forum", "supervisor_account", "shield_lock", "public"];
-const TRUST_TONES = [
-  "bg-gradient-to-br from-green to-green-ink shadow-green/30",
-  "bg-gradient-to-br from-purple to-[#5B3FB8] shadow-purple/30",
-  "bg-gradient-to-br from-teal to-teal-ink shadow-teal/30",
-  "bg-gradient-to-br from-[#1D4E7E] to-navy shadow-navy/30",
+// Hero trust badges: Secure & Private, GDPR Compliant, Healthcare Focused, Global Ready
+const BADGE_ICONS = ["shield_lock", "verified", "local_hospital", "public"];
+const BADGE_TONES = [
+  "from-green to-green-ink shadow-green/30",
+  "from-purple to-[#5B3FB8] shadow-purple/30",
+  "from-teal to-teal-ink shadow-teal/30",
+  "from-[#1D4E7E] to-navy shadow-navy/30",
 ];
+
+function TrustBadges({ items, className = "", style }: { items: string[]; className?: string; style?: CSSProperties }) {
+  return (
+    <ul
+      style={style}
+      className={`relative grid grid-cols-4 rounded-2xl bg-white/90 border border-white shadow-[0_18px_40px_-22px_rgba(11,37,64,.45)] ring-1 ring-line/70 overflow-hidden ${className}`}
+    >
+      {/* thin brand gradient along the top edge */}
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-green via-teal to-purple" />
+      {items.map((label, k) => (
+        <li
+          key={k}
+          className="group relative flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 px-1 sm:px-3 pt-3.5 pb-3 sm:py-3.5 text-center sm:text-left [&:not(:first-child)]:before:absolute [&:not(:first-child)]:before:left-0 [&:not(:first-child)]:before:top-1/4 [&:not(:first-child)]:before:bottom-1/4 [&:not(:first-child)]:before:w-px [&:not(:first-child)]:before:bg-line"
+        >
+          <span className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br text-white flex items-center justify-center shadow-md transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 ${BADGE_TONES[k % 4]}`}>
+            <Icon name={BADGE_ICONS[k % 4]} className="text-[18px] sm:text-[20px]" />
+          </span>
+          <span className="text-[11.5px] min-[390px]:text-[12.5px] sm:text-[14px] font-bold leading-tight text-navy [text-wrap:balance] hyphens-auto">{label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function Hero({ t }: { t: Dict["hero"] }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -286,6 +309,25 @@ export default function Hero({ t }: { t: Dict["hero"] }) {
     };
   }, [reduce]);
 
+  // Book a demo + Explore: next to the copy on tablet/desktop, below the product scene on phones
+  const ctas = (
+    <>
+      <Magnetic
+        href="#book-demo"
+        className="magnetic btn-shine group w-full sm:w-auto justify-center inline-flex items-center gap-2 rounded-xl bg-green-ink text-white btn-lg font-bold hover:bg-green-deep transition-colors shadow-xl shadow-green/30"
+      >
+        {t.primary} <Icon name="arrow_forward" className="text-lg group-hover:translate-x-1 transition" />
+      </Magnetic>
+      <a
+        href="#capabilities"
+        className="group w-full sm:w-auto justify-center inline-flex items-center gap-3 rounded-xl bg-white border-2 border-navy text-navy btn-lg font-bold hover:bg-navy hover:text-white transition"
+      >
+        <Icon name="explore" className="group-hover:rotate-45 transition-transform duration-500" />
+        {t.secondary}
+      </a>
+    </>
+  );
+
   return (
     <section ref={sectionRef} id="home" className="relative bg-hero pt-[100px] [@media(max-width:639px)_and_(max-height:760px)]:pt-[88px] sm:pt-32 lg:pt-32 [@media(min-width:1024px)_and_(max-height:700px)]:pt-[112px] pb-10 sm:pb-12 lg:pb-6 overflow-hidden">
       <div className="blob blob-a" aria-hidden="true" />
@@ -309,52 +351,28 @@ export default function Hero({ t }: { t: Dict["hero"] }) {
           <SplitHeading
             css
             as="h1"
-            className="hero-h1 text-[2.3rem] min-[390px]:text-[2.6rem] [@media(max-width:639px)_and_(max-height:760px)]:text-[2.05rem] leading-[1.04] [@media(max-width:639px)_and_(max-height:760px)]:leading-[1.02] font-extrabold text-navy"
+            className="hero-h1 text-[1.4rem] min-[360px]:text-[1.6rem] min-[390px]:text-[1.75rem] min-[430px]:text-[1.9rem] leading-[1.15] sm:leading-[1.04] font-extrabold text-navy"
             parts={[t.h1[0], { t: t.h1[1], c: "text-green-ink" }, t.h1[2], { t: t.h1[3], c: "text-ai" }]}
             breaks={[0, 1]}
+            flowOnPhones
             style={{ ["--chars" as string]: Math.max(t.h1[0].length, t.h1[1].length, t.h1[2].length + 1 + t.h1[3].length) }}
           />
           {/* Phones: wrapper flattens so p2 can drop below the buttons, keeping both CTAs on the first screen */}
           <div className="contents sm:flex sm:flex-col sm:gap-3 sm:max-w-[44rem]">
             <p style={{ ["--d" as string]: 4 }} className="enter text-base [@media(max-width:639px)_and_(max-height:760px)]:text-[15px] sm:text-lg lg:text-xl text-slate leading-relaxed [@media(max-width:639px)_and_(max-height:760px)]:leading-normal">{t.p1}</p>
-            <p style={{ ["--d" as string]: 4 }} className="enter max-sm:order-1 text-base sm:text-lg lg:text-xl text-slate leading-relaxed">{t.p2}</p>
+            <p style={{ ["--d" as string]: 4 }} className="enter max-sm:order-1 max-sm:hidden text-base sm:text-lg lg:text-xl text-slate leading-relaxed">{t.p2}</p>
           </div>
-          <div style={{ ["--d" as string]: 5 }} className="enter flex flex-wrap items-center gap-3">
-            <Magnetic
-              href="#book-demo"
-              className="magnetic btn-shine group w-full sm:w-auto justify-center inline-flex items-center gap-2 rounded-xl bg-green-ink text-white btn-lg font-bold hover:bg-green-deep transition-colors shadow-xl shadow-green/30"
-            >
-              {t.primary} <Icon name="arrow_forward" className="text-lg group-hover:translate-x-1 transition" />
-            </Magnetic>
-            <a
-              href="#capabilities"
-              className="group w-full sm:w-auto justify-center inline-flex items-center gap-3 rounded-xl bg-white border-2 border-navy text-navy btn-lg font-bold hover:bg-navy hover:text-white transition"
-            >
-              <Icon name="explore" className="group-hover:rotate-45 transition-transform duration-500" />
-              {t.secondary}
-            </a>
+          <div style={{ ["--d" as string]: 5 }} className="enter max-sm:hidden flex flex-wrap items-center gap-3">{ctas}
           </div>
-          <ul
-            style={{ ["--d" as string]: 6 }}
-            className="enter max-sm:order-2 relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 sm:max-w-[44rem]"
-          >
-            {t.trust.map((label, k) => (
-              <li
-                key={k}
-                className="group relative flex items-center gap-2.5 rounded-2xl bg-white/85 border border-line pl-2 pr-3 py-2 shadow-[0_8px_24px_-16px_rgba(11,37,64,.35)] transition duration-300 hover:-translate-y-0.5 hover:border-green/40 hover:shadow-[0_14px_30px_-16px_rgba(14,127,89,.45)]"
-              >
-                <span className={`w-9 h-9 shrink-0 rounded-xl text-white flex items-center justify-center shadow-md ${TRUST_TONES[k % 4]}`}>
-                  <Icon name={TRUST_ICONS_HERO[k % 4]} className="text-[20px] transition-transform duration-300 group-hover:scale-110" />
-                </span>
-                <span className="text-[13px] sm:text-[15px] font-bold leading-tight text-navy [text-wrap:balance]">{label}</span>
-              </li>
-            ))}
-          </ul>
+          <TrustBadges items={t.badges} className="enter max-sm:hidden sm:max-w-[44rem]" style={{ ["--d" as string]: 6 }} />
         </div>
+
+        {/* Phones only: trust strip above the product scene */}
+        <TrustBadges items={t.badges} className="sm:hidden -mt-3" />
 
         {/* Product scene: dark "AI command stage" — patient chat, incoming channels, live workflow, voice agent */}
         <div
-          className="enter-scene lg:col-span-6 relative max-sm:mt-3 h-[560px] sm:h-[600px] lg:h-auto lg:self-stretch lg:min-h-[580px] lg:max-xl:[zoom:.8]"
+          className="enter-scene lg:col-span-6 relative max-sm:-mt-4 h-[560px] sm:h-[600px] lg:h-auto lg:self-stretch lg:min-h-[580px] lg:max-xl:[zoom:.8]"
           style={{ perspective: 1400 }}
         >
           <div ref={sceneRef} className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
@@ -513,6 +531,8 @@ export default function Hero({ t }: { t: Dict["hero"] }) {
             </div>
           </div>
         </div>
+        {/* Phones only: CTAs below the product scene */}
+        <div className="sm:hidden -mt-2 flex flex-col gap-3">{ctas}</div>
       </div>
     </section>
   );

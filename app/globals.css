@@ -51,8 +51,9 @@
 .eb-green { --eb-bg: #dcf3e8; --eb-fg: #0e7f59; --eb-bd: #bde8d3; }
 .eb-dark { --eb-bg: rgba(255,255,255,.08); --eb-fg: #20b7b0; --eb-bd: rgba(255,255,255,.14); }
 .eb-dark .ic { color: #0b2540; }
-.h2-xl { font-size: 2rem; line-height: 1.1; }
-.h2-md { font-size: 1.85rem; line-height: 1.12; }
+/* Section headings: one size per breakpoint; SplitHeading (motion.tsx) scales a heading down just enough
+   that each part (black / green) stays on exactly one line. */
+.h2-xl, .h2-md { font-size: 1.375rem; line-height: 1.2; text-wrap: balance; }
 @media (min-width: 640px) { .h2-xl { font-size: 2.75rem; } .h2-md { font-size: 2.1rem; } }
 @media (min-width: 1024px) { .h2-xl { font-size: 3.25rem; line-height: 1.05; } .h2-md { font-size: 2.6rem; line-height: 1.08; } }
 

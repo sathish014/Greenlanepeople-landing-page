@@ -28,6 +28,7 @@ const fr: Dict = {
     primary: "Réserver une démo en direct",
     secondary: "Découvrir la plateforme",
     trust: ["Voix, WhatsApp, SMS et chat web","IA supervisée par l'humain","Contrôle d'accès et audit des flux"],
+    badges: ["Sécurisé et confidentiel","Conforme au RGPD","Dédié à la santé","Prêt pour l’international"],
     trace: {
       kicker: "Gestion des appels · Accueil",
       title: "Suivi du flux",
@@ -90,7 +91,7 @@ const fr: Dict = {
   },
   caps: {
     eyebrow: "Capacités de la plateforme",
-    h: ["Tout ce dont les équipes de santé ont besoin pour","coordonner leurs opérations quotidiennes."],
+    h: ["Tout ce qu’il faut aux équipes de santé","pour coordonner le quotidien."],
     p: "Découvrez comment GreenLane AI relie la communication avec les patients, l'automatisation intelligente et les flux de santé dans une seule plateforme opérationnelle.",
     tabsLabel: "Démonstrations produit",
     tabs: ["Accueil vocal IA","Communication patient","Coordination des rendez-vous","Agents IA","Intégrations santé"],
@@ -273,14 +274,16 @@ const fr: Dict = {
       ["Plateforme", ["Pourquoi GreenLane", "Capacités", "Fonctionnement", "Intégrations santé"]],
       ["Solutions", ["Hôpitaux", "Cliniques", "Cabinets dentaires", "Groupes de santé"]],
       ["Entreprise", ["À propos de GreenLane", "DigiMabble", "Europe, Inde, International", "Contact"]],
-      ["Confiance et mentions légales", ["Confiance et sécurité", "Politique de confidentialité", "Conditions d'utilisation", "Politique de cookies", "Accessibilité", "Contact protection des données"]],
+      ["Confiance et mentions légales", ["Confiance et sécurité", "Politique de confidentialité", "Conditions d'utilisation", "Conformité RGPD", "Contact protection des données"]],
     ],
     cookieSettings: "Paramètres des cookies",
     disclaimer:
       "GreenLane AI est une plateforme pour établissements de santé, pas un service d'urgence. En cas d'urgence médicale, appelez votre numéro d'urgence local.",
     copyright: "© 2026 GreenLane AI. Propulsé par DigiMabble. Tous droits réservés.",
     legalLabel: "Mentions légales",
-    legal: ["Confidentialité", "Conditions", "Cookies", "Accessibilité"],
+    legal: ["Confidentialité", "Conditions", "RGPD"],
+    backHome: "Retour à l’accueil",
+    englishOnly: "Ce document est disponible en anglais.",
   },
   consent: {
     title: "Votre vie privée.",

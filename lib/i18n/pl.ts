@@ -28,6 +28,7 @@ const pl: Dict = {
     primary: "Umów demo na żywo",
     secondary: "Poznaj platformę",
     trust: ["Głos, WhatsApp, SMS i czat","AI pod nadzorem człowieka","Kontrola dostępu i audyt procesów"],
+    badges: ["Bezpieczny i prywatny","Zgodny z RODO","Skupiony na zdrowiu","Gotowy globalnie"],
     trace: {
       kicker: "Obsługa połączeń · Recepcja",
       title: "Przebieg procesu",
@@ -90,7 +91,7 @@ const pl: Dict = {
   },
   caps: {
     eyebrow: "Możliwości platformy",
-    h: ["Wszystko, czego zespoły medyczne potrzebują,","by koordynować codzienne działania."],
+    h: ["Czego potrzebują zespoły medyczne,","by koordynować codzienne działania."],
     p: "Zobacz, jak GreenLane AI łączy komunikację z pacjentami, inteligentną automatyzację i procesy medyczne w jednej platformie operacyjnej.",
     tabsLabel: "Prezentacje produktu",
     tabs: ["Recepcja głosowa AI","Komunikacja z pacjentem","Koordynacja wizyt","Agenci AI","Integracje medyczne"],
@@ -186,7 +187,7 @@ const pl: Dict = {
   },
   about: {
     eyebrow: "O GreenLane AI",
-    h: ["Technologia, która daje zespołom medycznym","więcej czasu na opiekę."],
+    h: ["Technologia, która daje zespołom","medycznym więcej czasu na opiekę."],
     p: "GreenLane AI to inteligentna platforma technologiczna dla ochrony zdrowia, stworzona przez DigiMabble. Łączy sztuczną inteligencję, inżynierię oprogramowania, automatyzację i transformację cyfrową, aby usprawnić komunikację, koordynację i działanie placówek medycznych.",
     dmIntro: "DigiMabble to firma technologiczna stojąca za GreenLane AI, dostarczająca rozwiązania cyfrowe i usługi technologiczne, które pomagają organizacjom modernizować działalność.",
     dmCapsLabel: "Kluczowe kompetencje",
@@ -273,14 +274,16 @@ const pl: Dict = {
       ["Platforma", ["Dlaczego GreenLane", "Możliwości", "Jak to działa", "Integracje medyczne"]],
       ["Rozwiązania", ["Szpitale", "Przychodnie", "Gabinety stomatologiczne", "Grupy medyczne"]],
       ["Firma", ["O GreenLane", "DigiMabble", "Europa, Indie, świat", "Kontakt"]],
-      ["Zaufanie i prawo", ["Zaufanie i bezpieczeństwo", "Polityka prywatności", "Warunki korzystania", "Polityka cookies", "Dostępność", "Kontakt ds. ochrony danych"]],
+      ["Zaufanie i prawo", ["Zaufanie i bezpieczeństwo", "Polityka prywatności", "Warunki korzystania", "Zgodność z RODO", "Kontakt ds. ochrony danych"]],
     ],
     cookieSettings: "Ustawienia cookies",
     disclaimer:
       "GreenLane AI to platforma dla placówek medycznych, a nie służba ratunkowa. Jeśli potrzebujesz pilnej pomocy medycznej, zadzwoń pod lokalny numer alarmowy.",
     copyright: "© 2026 GreenLane AI. Technologia DigiMabble. Wszelkie prawa zastrzeżone.",
     legalLabel: "Informacje prawne",
-    legal: ["Prywatność", "Warunki", "Cookies", "Dostępność"],
+    legal: ["Prywatność", "Warunki", "RODO"],
+    backHome: "Powrót do strony głównej",
+    englishOnly: "Ten dokument jest dostępny w języku angielskim.",
   },
   consent: {
     title: "Twoja prywatność.",

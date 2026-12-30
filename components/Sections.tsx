@@ -5,6 +5,18 @@ import { Eyebrow, Icon, LogoMark } from "./ui";
 import { Rail } from "./Rail";
 import { Magnetic, Reveal, SplitHeading } from "./motion";
 import ConsentButton from "./ConsentButton";
+
+/** Splits a one-piece heading into two lines (first navy, second green) at the word break that makes
+    the two lines closest in length, so the longer line, and so the fitted font size, is as small as possible. */
+function splitHalf(text: string): [string, string] {
+  const w = text.split(" ");
+  let best = 1;
+  for (let k = 1; k < w.length; k++) {
+    const len = (i: number) => Math.max(w.slice(0, i).join(" ").length, w.slice(i).join(" ").length);
+    if (len(k) < len(best)) best = k;
+  }
+  return [w.slice(0, best).join(" "), w.slice(best).join(" ")];
+}
 import SectionHead from "./SectionHead";
 
 export function ChannelStrip({ t }: { t: Dict["channels"] }) {
@@ -79,7 +91,7 @@ export function WhoWeServe({ t }: { t: Dict["who"] }) {
                 </span>
                 <span className="text-base sm:text-[17px] font-bold text-navy leading-snug">{title}</span>
               </span>
-              <span className="relative block text-sm text-slate leading-relaxed">{d}</span>
+              <span data-eq="who" className="relative block text-sm text-slate leading-relaxed">{d}</span>
               <span className="relative mt-auto pt-2 inline-flex items-center gap-1.5 text-sm font-bold text-green-ink" aria-hidden="true">
                 <span className="h-px w-6 bg-green-ink/40 group-hover:w-10 transition-all duration-300" />
                 <Icon name="arrow_forward" className="text-base group-hover:translate-x-1 transition-transform" />
@@ -102,11 +114,14 @@ export function GlobalTrust({ t, trust }: { t: Dict["global"]; trust: Dict["trus
       />
       <div className="absolute -left-48 -top-24 w-[640px] h-[640px] rounded-full" style={{ background: "radial-gradient(closest-side,rgba(22,163,106,.22),transparent)" }} aria-hidden="true" />
       <div className="absolute -right-24 top-24 w-[680px] h-[680px] rounded-full" style={{ background: "radial-gradient(closest-side,rgba(32,183,176,.12),transparent)" }} aria-hidden="true" />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-12 lg:pt-24 lg:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div className="lg:col-span-6 flex flex-col gap-6">
-          <Reveal as="span"><Eyebrow dark icon="public">{t.eyebrow}</Eyebrow></Reveal>
-          <SplitHeading className="h2-xl font-extrabold" parts={[t.h[0], { t: t.h[1], c: "text-green-glow" }]} breaks={[0]} fit />
-          <Reveal as="p" className="text-base sm:text-lg text-white/75 leading-relaxed max-w-2xl">{t.p}</Reveal>
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-12 lg:pt-24 lg:pb-14 grid grid-cols-1 xl:grid-cols-12 gap-10 items-center">
+        <div className="xl:col-span-6 flex flex-col gap-6">
+          {/* Phones: header centred like the other sections */}
+          <div className="flex flex-col gap-6 max-sm:items-center max-sm:text-center">
+            <Reveal as="span"><Eyebrow dark icon="public">{t.eyebrow}</Eyebrow></Reveal>
+            <SplitHeading className="h2-xl font-extrabold" parts={[t.h[0], { t: t.h[1], c: "text-green-glow" }]} breaks={[0]} />
+            <Reveal as="p" className="w-full text-base sm:text-lg text-white/75 leading-relaxed max-w-2xl max-sm:[text-wrap:pretty]">{t.p}</Reveal>
+          </div>
           <Rail dark className="flex flex-col gap-3">
             {["EU", "IN", ""].map((code, k) => [code, ...t.regions[k]]).map(([code, title, d], k) => (
               <Reveal key={k} d={k} className="glass-dark rounded-2xl p-5 flex gap-4 hover:bg-white/[.09] transition-colors">
@@ -122,7 +137,7 @@ export function GlobalTrust({ t, trust }: { t: Dict["global"]; trust: Dict["trus
           </Rail>
         </div>
         {/* Market console: glass panel with a rotating border, live header, isometric platform stack and region chips wired to it */}
-        <div className="lg:col-span-6 relative h-[460px] sm:h-[580px] lg:h-auto lg:self-stretch lg:min-h-[620px]">
+        <div className="xl:col-span-6 relative h-[460px] sm:h-[580px] xl:h-auto xl:self-stretch xl:min-h-[620px]">
           <div className="absolute inset-0 rounded-[2rem] p-[1.5px] overflow-hidden shadow-[0_40px_100px_-40px_rgba(0,0,0,.8)]">
             <div
               aria-hidden="true"
@@ -327,7 +342,7 @@ export function GlobalTrust({ t, trust }: { t: Dict["global"]; trust: Dict["trus
                   </span>
                   <h3 className="text-base sm:text-[17px] font-bold leading-snug">{title}</h3>
                 </div>
-                <p className="text-sm text-white/70 leading-relaxed [text-wrap:pretty]">{d}</p>
+                <p data-eq="trust" className="text-sm text-white/70 leading-relaxed [text-wrap:pretty]">{d}</p>
               </Reveal>
             ))}
           </Rail>
@@ -394,12 +409,12 @@ export function Implementation({ t }: { t: Dict["impl"] }) {
                 {String(k + 1).padStart(2, "0")}
               </span>
               <div className="relative flex items-center gap-3 min-h-[3rem] pr-14">
-                <span className={`w-12 h-12 shrink-0 rounded-2xl ${k === 5 ? "bg-gradient-to-br from-green to-green-ink" : "bg-gradient-to-br from-navy to-[#17406a]"} text-white flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform`}>
+                <span className={`w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-navy to-[#17406a] text-white flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform`}>
                   <Icon name={IMPL_ICONS[k]} className="text-2xl" />
                 </span>
                 <h3 className="text-base sm:text-[17px] font-bold leading-snug text-navy">{title}</h3>
               </div>
-              <p className="relative text-sm text-slate leading-relaxed [text-wrap:pretty]">{d}</p>
+              <p data-eq="impl" className="relative text-sm text-slate leading-relaxed [text-wrap:pretty]">{d}</p>
               <div className="relative mt-auto pt-2 flex items-center gap-2 text-[11px] font-bold tracking-[.14em] uppercase text-green-ink/70" aria-hidden="true">
                 <span className="w-6 h-6 rounded-full bg-green-tint text-green-ink flex items-center justify-center text-[11px]">{k + 1}</span>
                 <span className="flex-1 h-px bg-gradient-to-r from-green/30 to-transparent" />
@@ -426,14 +441,11 @@ export function About({ t }: { t: Dict["about"] }) {
         {/* DigiMabble: company card with its mark */}
         <Reveal className="lg:col-span-5 relative overflow-hidden rounded-3xl bg-navy text-white p-7 lg:p-9 flex flex-col gap-5">
           <div aria-hidden="true" className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[radial-gradient(closest-side,rgba(22,163,106,0.32),transparent)] pointer-events-none" />
-          <div className="relative flex items-center gap-3">
-            <span className="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-green-glow to-teal text-navy flex items-center justify-center text-base font-black tracking-tight shadow-lg shadow-green/20" aria-hidden="true">
-              DM
-            </span>
-            <span>
-              <h3 className="text-xl font-bold">DigiMabble</h3>
-              <span className="block text-xs font-semibold text-green-glow/90">{t.dmSub}</span>
-            </span>
+          <div className="relative flex flex-col items-start gap-2.5">
+            <h3 className="w-fit rounded-2xl bg-white px-4 py-3 shadow-lg shadow-black/20">
+              <Image src="/images/digimabble-logo.png" alt="DigiMabble" width={1024} height={236} sizes="200px" className="h-8 sm:h-9 w-auto" />
+            </h3>
+            <span className="block text-xs font-semibold text-green-glow/90">{t.dmSub}</span>
           </div>
           <p className="relative text-sm text-white/75 leading-relaxed">{t.dmIntro}</p>
           <p className="relative text-xs font-bold uppercase tracking-widest text-green-glow -mb-1">{t.dmCapsLabel}</p>
@@ -461,10 +473,10 @@ export function About({ t }: { t: Dict["about"] }) {
             <div className="relative mx-auto sm:mx-0 w-40 sm:w-full">
               <div aria-hidden="true" className="absolute -inset-1.5 rounded-[1.4rem] bg-gradient-to-br from-green via-teal to-purple opacity-80" />
               <Image
-                src="/images/founder-manivannan-babu.webp"
+                src="/images/founder-ceo.webp"
                 alt="Manivannan Babu"
-                width={576}
-                height={1024}
+                width={884}
+                height={1186}
                 sizes="(min-width: 640px) 176px, 160px"
                 className="relative w-full aspect-[4/5] object-cover object-top rounded-2xl border-4 border-white"
               />
@@ -509,17 +521,15 @@ export function Engagement({ t }: { t: Dict["engagement"] }) {
           </svg>
         </div>
 
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 p-5 sm:p-8 lg:p-12">
-          <div className="lg:col-span-5 flex flex-col gap-5 justify-center">
+        <div className="relative grid grid-cols-1 xl:grid-cols-12 gap-8 lg:gap-10 p-4 min-[390px]:p-5 sm:p-8 lg:p-12">
+          <div className="xl:col-span-5 flex flex-col gap-5 justify-center max-sm:items-center max-sm:text-center">
             <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 border border-white/15 pl-1 pr-4 py-1 text-xs font-extrabold uppercase tracking-[.12em] text-green-glow">
               <span className="w-7 h-7 rounded-full bg-green text-white flex items-center justify-center"><Icon name="sell" className="text-base" /></span>
               {t.eyebrow}
             </span>
-            <h2 className="h2-md font-extrabold leading-tight">
-              {t.h}
-            </h2>
-            <p className="text-base text-white/70 leading-relaxed">{t.p}</p>
-            <div className="flex flex-wrap gap-3 pt-1">
+            <SplitHeading className="h2-md font-extrabold" parts={[splitHalf(t.h)[0], { t: splitHalf(t.h)[1], c: "text-green-glow" }]} breaks={[0]} />
+            <p className="text-base text-white/70 leading-relaxed max-sm:[text-wrap:pretty]">{t.p}</p>
+            <div className="w-full flex flex-wrap gap-3 pt-1">
               <Magnetic href="#book-demo" className="magnetic btn-shine group w-full sm:w-auto justify-center inline-flex items-center gap-2 rounded-xl bg-green text-white btn-md font-bold hover:bg-green-ink transition-colors shadow-lg shadow-green/30">
                 {t.secondary} <Icon name="arrow_forward" className="text-lg group-hover:translate-x-1 transition" />
               </Magnetic>
@@ -531,7 +541,7 @@ export function Engagement({ t }: { t: Dict["engagement"] }) {
           </div>
 
           {/* Configurator: each factor is a module switched on in the plan */}
-          <div className="lg:col-span-7">
+          <div className="xl:col-span-7">
             <div className="rounded-3xl bg-white/[.08] border border-white/15 p-4 sm:p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]">
               <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
                 <p className="text-xs font-bold uppercase tracking-[.14em] text-white/70">{t.listLabel}</p>
@@ -548,9 +558,6 @@ export function Engagement({ t }: { t: Dict["engagement"] }) {
                       <Icon name={i} className="text-xl" />
                     </span>
                     <span className="flex-1 text-sm font-semibold leading-snug">{t.items[k]}</span>
-                    <span aria-hidden="true" className="max-sm:absolute max-sm:right-3 max-sm:top-3.5 relative w-9 h-5 shrink-0 rounded-full bg-green/80 shadow-[inset_0_0_0_1px_rgba(127,224,188,.4)]">
-                      <span className="absolute right-0.5 top-0.5 w-4 h-4 rounded-full bg-white shadow" />
-                    </span>
                   </li>
                 ))}
               </ul>
@@ -605,12 +612,14 @@ export function Faq({ t }: { t: Dict["faq"] }) {
         />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-8 sm:pb-14 lg:py-20 grid grid-cols-1 xl:grid-cols-12 gap-8 lg:gap-12">
         {/* Left: sticky intro with a big "?" visual and a support card */}
-        <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-28 flex flex-col gap-5">
-            <Reveal as="span"><Eyebrow icon="help">{t.eyebrow}</Eyebrow></Reveal>
-            <SplitHeading className="h2-xl font-extrabold text-navy" parts={[t.h]} />
+        <div className="xl:col-span-4">
+          <div className="xl:sticky xl:top-28 flex flex-col gap-5">
+            <div className="flex flex-col gap-5 max-sm:items-center max-sm:text-center">
+              <Reveal as="span"><Eyebrow icon="help">{t.eyebrow}</Eyebrow></Reveal>
+              <SplitHeading className="h2-xl font-extrabold text-navy" parts={[splitHalf(t.h)[0], { t: splitHalf(t.h)[1], c: "text-green-ink" }]} breaks={[0]} />
+            </div>
             <div aria-hidden="true" className="hidden lg:flex relative h-40 items-center">
               <span className="absolute left-0 text-[9rem] leading-none font-black bg-gradient-to-br from-green via-teal to-purple bg-clip-text text-transparent opacity-90 select-none">?</span>
               <span className="absolute left-24 top-4 w-12 h-12 rounded-2xl bg-white shadow-lg text-green-ink flex items-center justify-center float-a"><Icon name="forum" /></span>
@@ -632,7 +641,7 @@ export function Faq({ t }: { t: Dict["faq"] }) {
         </div>
 
         {/* Right: numbered accordion */}
-        <div className="lg:col-span-8 flex flex-col gap-3">
+        <div className="xl:col-span-8 flex flex-col gap-3">
           {t.items.map(([q, a], k) => (
             <Reveal key={q} d={k % 3}>
               <FaqItem q={q} a={a} n={k + 1} open={k === 0} />
@@ -644,33 +653,76 @@ export function Faq({ t }: { t: Dict["faq"] }) {
   );
 }
 
-const FOOTER_HREFS = [
-  ["#challenge", "#capabilities", "#how", "#integrations"],
-  ["#who", "#who", "#who", "#who"],
-  ["#about", "#about", "#global", "#demo"],
-  ["#trust", "#", "#", "#", "#", "mailto:info@digimabble.com"],
+/* Footer links, in the order of the dictionary columns. Section links include the locale path so they
+   also work from the legal pages; the legal pages keep the URLs of the previous greenlaneai.com site. */
+const footerHrefs = (lang: string) => {
+  const s = (id: string) => `/${lang}#${id}`;
+  return {
+    cols: [
+      [s("challenge"), s("capabilities"), s("how"), s("integrations")],
+      [s("who"), s("who"), s("who"), s("who")],
+      [s("about"), "https://digimabbleai.com", s("global"), s("demo")],
+      [s("trust"), `/${lang}/privacy-policy`, `/${lang}/terms-and-conditions`, `/${lang}/gdpr-compliance`, "mailto:info@digimabble.com"],
+    ],
+    legal: [`/${lang}/privacy-policy`, `/${lang}/terms-and-conditions`, `/${lang}/gdpr-compliance`],
+  };
+};
+
+const SOCIAL = [
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/company/digimabble/",
+    path: "M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.24 8h4.52v14.5H.24V8zm7.5 0h4.33v1.98h.06c.6-1.14 2.08-2.34 4.28-2.34 4.58 0 5.42 3.01 5.42 6.93v7.93h-4.51v-7.03c0-1.68-.03-3.84-2.34-3.84-2.34 0-2.7 1.83-2.7 3.72v7.15H7.74V8z",
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/digimabbleproduct/",
+    path: "M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.86 5.86 0 0 0-2.13 1.38A5.86 5.86 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.86 5.86 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.86 5.86 0 0 0 2.13-1.38 5.86 5.86 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.86 5.86 0 0 0-1.38-2.13A5.86 5.86 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z",
+  },
 ];
 
-export function Footer({ t }: { t: Dict["footer"] }) {
+export function Footer({ t, lang }: { t: Dict["footer"]; lang: string }) {
+  const hrefs = footerHrefs(lang);
   return (
     <footer className="bg-navy text-white pt-16 pb-10 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-12">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-10">
           <div className="col-span-2 md:col-span-3 lg:col-span-4 flex flex-col gap-4">
-            <a href="#top" className="w-fit leading-none">
+            <a href={`/${lang}#top`} className="w-fit leading-none">
               <span className="text-2xl font-extrabold tracking-tight">GreenLane <span className="text-green-glow">AI</span></span>
               <span className="block text-xs font-semibold text-white/60 mt-1.5">Powered by DigiMabble</span>
             </a>
             <p className="text-sm text-white/70 leading-relaxed max-w-sm">{t.tagline} {t.tagline2}</p>
             <a href="mailto:info@digimabble.com" className="w-fit text-sm font-bold text-green-glow hover:text-white">info@digimabble.com</a>
+            <ul className="flex items-center gap-2.5">
+              {SOCIAL.map((x) => (
+                <li key={x.label}>
+                  <a
+                    href={x.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`DigiMabble on ${x.label}`}
+                    className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white/80 hover:bg-green hover:border-green hover:text-white transition-colors"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="w-[18px] h-[18px] fill-current"><path d={x.path} /></svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           {t.cols.map(([h, links], c) => (
             <div key={h} className="lg:col-span-2 flex flex-col gap-3">
               <h3 className="text-xs font-bold uppercase tracking-widest text-green-glow">{h}</h3>
               <ul className="flex flex-col gap-0 sm:gap-2.5 text-sm text-white/75">
-                {links.map((label, k) => (
-                  <li key={label}><a href={FOOTER_HREFS[c][k]} className="inline-block py-2 sm:py-0 hover:text-white transition-colors">{label}</a></li>
-                ))}
+                {links.map((label, k) => {
+                  const href = hrefs.cols[c][k];
+                  const ext = href.startsWith("http");
+                  return (
+                    <li key={label}>
+                      <a href={href} {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="inline-block py-2 sm:py-0 hover:text-white transition-colors">{label}</a>
+                    </li>
+                  );
+                })}
                 {c === 3 && (
                   <li><ConsentButton label={t.cookieSettings} /></li>
                 )}
@@ -686,10 +738,20 @@ export function Footer({ t }: { t: Dict["footer"] }) {
           GreenLane AI
         </p>
         <div className="border-t border-white/10 pt-6 pb-16 sm:pb-0 sm:pr-16 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
-          <span className="font-semibold text-white">{t.copyright}</span>
+          {/* "© 2026 GreenLane AI. All rights reserved." always stays on one line; "Powered by DigiMabble." follows it
+              on the same line from tablets up, and on its own line on phones (too narrow for all three sentences). */}
+          {(() => {
+            const [brand, powered, rights] = t.copyright.split(/(?<=\.) /);
+            return (
+              <span className="font-semibold text-white text-center sm:whitespace-nowrap">
+                <span className="max-sm:block max-sm:text-[11.5px] min-[360px]:whitespace-nowrap">{brand} {rights}</span>{" "}
+                <span className="max-sm:block max-sm:mt-1 max-sm:font-medium max-sm:text-white/70">{powered}</span>
+              </span>
+            );
+          })()}
           <nav aria-label={t.legalLabel} className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            {t.legal.map((t) => (
-              <a key={t} href="#" className="py-2 sm:py-0 hover:text-white">{t}</a>
+            {t.legal.map((label, k) => (
+              <a key={label} href={hrefs.legal[k]} className="py-2 sm:py-0 hover:text-white">{label}</a>
             ))}
           </nav>
         </div>

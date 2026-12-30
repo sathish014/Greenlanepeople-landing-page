@@ -31,6 +31,7 @@ const en = {
     primary: "Book a Live Demo",
     secondary: "Explore the Platform",
     trust: ["Voice, WhatsApp, SMS & Web Chat","Human-Supervised AI","Access Control & Workflow Audit"],
+    badges: ["Secure & Private","GDPR Compliant","Healthcare Focused","Global Ready"],
     trace: {
       kicker: "Call handling · Reception",
       title: "Workflow trace",
@@ -276,14 +277,16 @@ const en = {
       ["Platform", ["Why GreenLane", "Capabilities", "How It Works", "Healthcare Integrations"]],
       ["Solutions", ["Hospitals", "Clinics", "Dental Practices", "Healthcare Groups"]],
       ["Company", ["About GreenLane", "DigiMabble", "Europe, India, Global", "Contact"]],
-      ["Trust & Legal", ["Trust & Security", "Privacy Policy", "Terms of Service", "Cookie Policy", "Accessibility", "Data Protection Contact"]],
+      ["Trust & Legal", ["Trust & Security", "Privacy Policy", "Terms of Service", "GDPR Compliance", "Data Protection Contact"]],
     ] as [string, string[]][],
     cookieSettings: "Cookie Settings",
     disclaimer:
       "GreenLane AI is a business platform for healthcare organisations, not an emergency service. If you or someone else needs urgent medical help, contact your local emergency number.",
     copyright: "© 2026 GreenLane AI. Powered by DigiMabble. All rights reserved.",
     legalLabel: "Legal",
-    legal: ["Privacy", "Terms", "Cookies", "Accessibility"],
+    legal: ["Privacy", "Terms", "GDPR"],
+    backHome: "Back to home",
+    englishOnly: "",
   },
   consent: {
     title: "Your privacy.",

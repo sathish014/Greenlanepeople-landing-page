@@ -176,7 +176,7 @@ export default function Challenge({ t }: { t: T }) {
                 </span>
                 <h3 className="text-base sm:text-[17px] font-bold text-navy leading-snug">{title}</h3>
               </div>
-              <p className="text-sm text-slate leading-relaxed">{d}</p>
+              <p data-eq="challenge" className="text-sm text-slate leading-relaxed">{d}</p>
             </Reveal>
           ))}
         </Rail>
@@ -184,11 +184,11 @@ export default function Challenge({ t }: { t: T }) {
           <BeforeAfter t={t} />
         </Reveal>
       </div>
-      <Reveal className="mt-8 rounded-2xl bg-navy text-white px-6 py-5 lg:px-8 lg:py-6 flex flex-col sm:flex-row sm:items-center gap-4">
-        <span className="w-12 h-12 rounded-2xl bg-white/10 text-green-glow flex items-center justify-center shrink-0">
+      <Reveal className="mt-8 rounded-2xl bg-navy text-white px-5 py-5 sm:px-6 lg:px-8 lg:py-6 flex flex-row items-center gap-4">
+        <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/10 text-green-glow flex items-center justify-center shrink-0">
           <Icon name="lightbulb" className="text-2xl" />
         </span>
-        <p className="text-lg font-semibold leading-snug">
+        <p className="text-base sm:text-lg font-semibold leading-snug">
           {t.closing[0]} <span className="text-green-glow">{t.closing[1]}</span> {t.closing[2]}
         </p>
       </Reveal>

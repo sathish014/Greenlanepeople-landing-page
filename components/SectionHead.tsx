@@ -101,13 +101,12 @@ export default function SectionHead({
           className={`h2-xl font-extrabold ${dark ? "" : "text-navy"}`}
           parts={h}
           breaks={h.length > 1 ? [0] : []}
-          fit={h.length > 1}
         />
       </div>
       {p && (
         <Reveal
           as="p"
-          className={`relative mx-auto text-base sm:text-lg leading-relaxed max-w-[60rem] [text-wrap:balance] ${dark ? "text-white/70" : "text-slate"}`}
+          className={`relative mx-auto w-full text-base sm:text-lg leading-relaxed max-w-[60rem] sm:[text-wrap:balance] max-sm:[text-wrap:pretty] ${dark ? "text-white/70" : "text-slate"}`}
         >
           {p}
         </Reveal>

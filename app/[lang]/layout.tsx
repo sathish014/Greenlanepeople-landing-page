@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Inter } from "next/font/google";
 import { ICON_NAMES } from "@/lib/icons";
 import { LOCALES, getDictionary, hasLocale } from "@/lib/i18n";
+import { SITE_URL } from "@/lib/site";
 import "../globals.css";
 
 // latin-ext covers Polish characters (ą, ę, ł, ś, ż …)
@@ -14,7 +15,7 @@ const ICONS_URL =
   [...ICON_NAMES].sort().join(",");
 
 // Appends the icon stylesheet, then reveals icons once the font has loaded (or after 3s as a fallback).
-const ICONS_LOADER = `(function(){var d=document,s=function(){if(d.getElementById("ms-on"))return;var t=d.createElement("style");t.id="ms-on";t.textContent=".ms{visibility:visible}";d.head.appendChild(t)},l=d.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(ICONS_URL)};l.onload=function(){(d.fonts&&d.fonts.load?d.fonts.load("24px \\"Material Symbols Rounded\\"","home"):Promise.resolve()).then(s,s)};l.onerror=s;d.head.appendChild(l);setTimeout(s,3000)})();`;
+const ICONS_LOADER = `(function(){var d=document,s=function(){if(d.getElementById("ms-on"))return;var t=d.createElement("style");t.id="ms-on";t.textContent="html .ms{visibility:visible}";d.head.appendChild(t)},l=d.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(ICONS_URL)};l.onload=function(){(d.fonts&&d.fonts.load?d.fonts.load("24px \\"Material Symbols Rounded\\"","home"):Promise.resolve()).then(s,s)};l.onerror=s;d.head.appendChild(l);setTimeout(s,3000)})();`;
 
 export function generateStaticParams() {
   return LOCALES.map((l) => ({ lang: l.code }));
@@ -25,12 +26,19 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   if (!hasLocale(lang)) return {};
   const t = (await getDictionary(lang)).meta;
   return {
+    metadataBase: new URL(SITE_URL),
     title: t.title,
     description: t.description,
-    alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l.code, `/${l.code}`])) },
+    alternates: { canonical: `/${lang}`, languages: Object.fromEntries(LOCALES.map((l) => [l.code, `/${l.code}`])) },
     openGraph: { title: t.title, description: t.description, type: "website", locale: lang },
+    // GreenLane logo mark (public/icon-*.png, app/favicon.ico), made from public/images/greenlane-mark.png
     icons: {
-      icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230E7F59'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EG%3C/text%3E%3C/svg%3E",
+      icon: [
+        { url: "/icon-32.png", sizes: "32x32", type: "image/png" },
+        { url: "/icon-48.png", sizes: "48x48", type: "image/png" },
+        { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      ],
+      apple: { url: "/apple-icon.png", sizes: "180x180" },
     },
   };
 }

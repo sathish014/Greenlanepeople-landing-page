@@ -66,48 +66,75 @@ export function Reveal({ as = "div", d = 0, tilt = false, children, style, onMou
 
 export type Part = string | { t: string; c: string };
 
-/**
- * All screen sizes: measure the heading with no wrapping and shrink the font just enough
- * that every line (each part ends with a <br>) fits the width. Never grows the font, and gives up
- * (balanced wrapping) if the result would be smaller than 17px.
- */
+/* Section headings keep each part (black / green) on exactly one line at every screen size.
+   All fitted headings on the page share one size (the smallest any of them needs, but never below 90%
+   of the normal size), so they look alike; a heading that needs less than that shrinks a little more on
+   its own. Never grows the font; below 14px it gives up and wraps evenly instead. */
+const fitted = new Set<HTMLElement>();
+let fitFrame = 0;
+let fitWidth = 0;
+let fitTimer = 0;
+
+/* Batches refits to the next frame; the timer is a fallback for background tabs, where frames are paused. */
+function refitAll() {
+  cancelAnimationFrame(fitFrame);
+  clearTimeout(fitTimer);
+  fitFrame = requestAnimationFrame(refitNow);
+  fitTimer = window.setTimeout(refitNow, 100);
+}
+
+function refitNow() {
+  cancelAnimationFrame(fitFrame);
+  clearTimeout(fitTimer);
+  const els = [...fitted];
+  for (const el of els) {
+    el.style.fontSize = "";
+    el.style.textWrap = "";
+  }
+  const data = els.map((el) => {
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    el.style.whiteSpace = "nowrap";
+    const need = el.scrollWidth;
+    // The parent has a fixed width; the heading itself may shrink-wrap its (unwrapped) content.
+    const have = el.parentElement?.clientWidth ?? el.clientWidth;
+    el.style.whiteSpace = "";
+    return { el, base, fit: need <= have ? base : Math.floor(((base * have) / need) * 0.98 * 10) / 10 };
+  });
+  // Share a size within headings of the same normal size (e.g. not the large ones with the smaller card ones).
+  const shared = new Map<number, number>();
+  for (const d of data) shared.set(d.base, Math.min(shared.get(d.base) ?? d.base, Math.max(d.fit, d.base * 0.9)));
+  for (const d of data) {
+    const size = Math.min(d.fit, shared.get(d.base)!);
+    if (size < 14) d.el.style.textWrap = "balance";
+    else if (size < d.base) d.el.style.fontSize = size + "px";
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === fitWidth) return;
+    fitWidth = window.innerWidth;
+    refitAll();
+  });
+  // Web fonts can finish loading after the first fit (text gets wider): fit again whenever a font load ends.
+  document.fonts?.addEventListener("loadingdone", refitAll);
+  window.addEventListener("load", refitAll);
+}
+
 function useFitLines(on: boolean) {
   const ref = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!on || !el) return;
-    const apply = () => {
+    fitWidth = window.innerWidth;
+    fitted.add(el);
+    refitAll();
+    document.fonts?.ready.then(refitAll);
+    return () => {
+      fitted.delete(el);
       el.style.fontSize = "";
-      el.style.whiteSpace = "";
-      el.style.textWrap = "";
-      const base = parseFloat(getComputedStyle(el).fontSize);
-      el.style.whiteSpace = "nowrap";
-      const need = el.scrollWidth;
-      // The parent has a fixed width; the heading itself may shrink-wrap its (unwrapped) content.
-      const have = el.parentElement?.clientWidth ?? el.clientWidth;
-      if (need <= have) return;
-      const size = Math.floor(((base * have) / need) * 0.98 * 10) / 10;
-      if (size < 17) {
-        // Too long for one line per part at a readable size: wrap, but keep the lines even.
-        el.style.whiteSpace = "";
-        el.style.textWrap = "balance";
-        return;
-      }
-      el.style.fontSize = size + "px";
+      refitAll();
     };
-    apply();
-    // Re-fit only when the available width changes (our own font change alters the height, not the width).
-    let lastW = el.parentElement?.clientWidth ?? 0;
-    const ro = new ResizeObserver(() => {
-      const w = el.parentElement?.clientWidth ?? 0;
-      if (w !== lastW) {
-        lastW = w;
-        apply();
-      }
-    });
-    ro.observe(el.parentElement ?? el);
-    document.fonts?.ready.then(apply);
-    return () => ro.disconnect();
   }, [on]);
   return ref;
 }
@@ -119,7 +146,8 @@ export function SplitHeading({
   className = "",
   css = false,
   breaks = [],
-  fit = false,
+  fit,
+  flowOnPhones = false,
   style,
 }: {
   parts: Part[];
@@ -128,12 +156,15 @@ export function SplitHeading({
   css?: boolean;
   /** indexes of parts that end a line (a <br> follows their last word) */
   breaks?: number[];
-  /** Keep every part on one line by scaling the font to the longest part (never above the normal size). */
+  /** Keep every part on one line by scaling the font down (default: on for headings with breaks). */
   fit?: boolean;
+  /** Phones: ignore the line breaks and let the heading run on like a paragraph (breaks apply from 640px). */
+  flowOnPhones?: boolean;
   style?: CSSProperties;
 }) {
   const reduce = useReducedMotion();
-  const fitRef = useFitLines(fit);
+  // Two-line section headings fit by default; the hero (css variant) has its own sizing.
+  const fitRef = useFitLines(fit ?? (!css && breaks.length > 0));
   const H = as === "h1" ? motion.h1 : motion.h2;
   let i = 0;
   const words = parts.flatMap((p, pi) => {
@@ -143,16 +174,39 @@ export function SplitHeading({
     return ws.map((w, wi) => ({ w, cls, k: i++, br: wi === ws.length - 1 && breaks.includes(pi) }));
   });
   const label = parts.map((p) => (typeof p === "string" ? p : p.t)).join(" ");
+  type Word = (typeof words)[number];
+  /* Each line (the words up to a break) is its own block, so a line that still has to wrap on a
+     narrow screen is balanced on its own and never leaves a single word behind. */
+  const lines = (render: (word: Word) => ReactNode) => {
+    const spaced = (ws: Word[]) =>
+      ws.map((word, j) => (
+        <Fragment key={word.k}>
+          {render(word)}
+          {j < ws.length - 1 ? " " : null}
+        </Fragment>
+      ));
+    if (!breaks.length) return spaced(words);
+    const groups: Word[][] = [[]];
+    for (const word of words) {
+      groups[groups.length - 1].push(word);
+      if (word.br) groups.push([]);
+    }
+    return groups
+      .filter((g) => g.length)
+      .map((g, gi, all) => (
+        <Fragment key={g[0].k}>
+          <span className={flowOnPhones ? "sm:block" : "block"}>{spaced(g)}</span>
+          {flowOnPhones && gi < all.length - 1 ? " " : null}
+        </Fragment>
+      ));
+  };
   if (css) {
     // CSS-only variant for above-the-fold headings (visible even before hydration)
     const Tag = as;
     return (
       <Tag className={className} aria-label={label} style={{ perspective: 800, ...style }}>
-        {words.map(({ w, cls, k, br }) => (
-          <Fragment key={k}>
-            <span aria-hidden="true" className={`enter-word ${cls}`} style={{ ["--i" as string]: k }}>{w}</span>
-            {br ? <br /> : " "}
-          </Fragment>
+        {lines(({ w, cls, k }) => (
+          <span aria-hidden="true" className={`enter-word ${cls}`} style={{ ["--i" as string]: k }}>{w}</span>
         ))}
       </Tag>
     );
@@ -167,8 +221,7 @@ export function SplitHeading({
       viewport={{ once: true, amount: 0.3 }}
       style={{ perspective: 800, ...style }}
     >
-      {words.map(({ w, cls, k, br }) => (
-        <Fragment key={k}>
+      {lines(({ w, cls, k }) => (
           <motion.span
             aria-hidden="true"
             className={`inline-block ${cls}`}
@@ -180,8 +233,6 @@ export function SplitHeading({
           >
             {w}
           </motion.span>
-          {br ? <br /> : " "}
-        </Fragment>
       ))}
     </H>
   );
